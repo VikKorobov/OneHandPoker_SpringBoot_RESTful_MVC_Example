@@ -1,6 +1,5 @@
 # OneHandPoker_SpringBoot_RESTful_MVC_Example
-A stateless **RESTful** Poker **API** built with *Spring Boot* and *Spring MVC*, simulating a single hand of poker. A teaching example demonstrating **RESTful API** design, **HTTP** methods, request/response handling, **MVC** architecture, and stateless application principles.
-
+A teaching example showcasing a **RESTful** Poker **API** built with *Spring Boot* and *Spring MVC*. 
 ---
 ## About the Project
 
