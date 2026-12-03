@@ -41,7 +41,8 @@ public interface IGameStateModel {
     Long getPlayerId();
 
     /**
-     * @return the five distinct, non-null cards dealt to the player.
+     * @return an immutable collection of exactly five distinct,
+     *         non-null cards dealt to the player.
      */
     Iterable<CardRecord> getPlayerCards();
 
