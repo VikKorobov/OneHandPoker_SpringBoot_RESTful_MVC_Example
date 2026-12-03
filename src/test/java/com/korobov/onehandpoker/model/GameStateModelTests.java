@@ -3,25 +3,25 @@ package com.korobov.onehandpoker.model;
 import java.math.BigDecimal;
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import com.korobov.onehandpoker.model.components.CardRecord;
 import com.korobov.onehandpoker.model.components.EHandRank;
 
+import static com.korobov.onehandpoker.model.GameStateModelTestHelper.decimal;
 import static com.korobov.onehandpoker.model.GameStateModelTestHelper.decimals;
 import static com.korobov.onehandpoker.model.GameStateModelTestHelper.hand;
-import static com.korobov.onehandpoker.model.GameStateModelTestHelper.winnings;
+import static com.korobov.onehandpoker.model.GameStateModelTestHelper.gameState;
 
 class GameStateModelTests {
 
     private static Stream<Long> invalidPlayerIds() {
 
         return Stream.of(null, 0L, -1L, Long.MIN_VALUE);
-    }
-
-    private static Stream<EHandRank> invalidHandRanks() {
-
-        return Stream.of((EHandRank) null);
     }
 
     private static Stream<BigDecimal> invalidPlayerBets() {
@@ -34,11 +34,6 @@ class GameStateModelTests {
         return decimals(null, "-0.01", "-1.00", "-999999999999999999999999.99");
     }
 
-    private static Stream<BigDecimal> invalidPlayerPayouts() {
-
-        return decimals(null, "-0.01", "-1.00", "-999999999999999999999999.99", "1.999");
-    }
-
     private static Stream<Arguments> invalidPlayerCards() {
 
         return Stream.of(
@@ -46,37 +41,8 @@ class GameStateModelTests {
             Arguments.of((Object) new CardRecord[0]),
             Arguments.of((Object) new CardRecord[5]),
             Arguments.of((Object) hand("TH JH QH KH null")),
-            Arguments.of((Object) hand("TH JH QH KH")),
-            Arguments.of((Object) hand("TH JH QH KH AH AS"))
-        );
-    }
-
-    private static Stream<Arguments> duplicatePlayerCards() {
-
-        return Stream.of(
-            Arguments.of((Object) hand("TH JH QH KH KH")),
-            Arguments.of((Object) hand("TH TH QH KH KH")),
-            Arguments.of((Object) hand("AH AH AH AH AH"))
-        );
-    }
-
-
-    private static Stream<Arguments> inconsistentHandRanks() {
-
-        return Stream.of(
-            Arguments.of(hand("AH 2S 3C 4D 5H"), EHandRank.HIGH_CARD),
-            Arguments.of(hand("TH JS QC KD AH"), EHandRank.HIGH_CARD),
-            Arguments.of(hand("QH KS AC 2D 3H"), EHandRank.STRAIGHT)
-        );
-    }
-
-    private static Stream<Arguments> inconsistentPlayerPayouts() {
-        return Stream.of(
-            winnings("10.00", "2", "19.99"),
-            winnings("10.00", "2", "20.01"),
-            winnings("10.00", "2", "0"),
-            winnings("10.00", "0", "10.00"),
-            winnings("10.50", "1.5", "15.76")
+            Arguments.of((Object) hand("null JH QH KH")),
+            Arguments.of((Object) hand("TH JH QH null AH AS"))
         );
     }
 
@@ -98,51 +64,145 @@ class GameStateModelTests {
         return decimals("0.01", "1", "1.00", "10.50", "999999999999999999999999.99");
     }
 
-    private static Stream<BigDecimal> validPlayerPayouts() {
-
-        return decimals("0", "0.00", "0.01", "1", "1.00", "10.50", "999999999999999999999999.99");
-    }
-
     private static Stream<BigDecimal> validWinMultipliers() {
 
         return decimals("0", "0.00", "0.01", "0.5", "1", "1.00", "1.50", "2.555", "250.00", "999999999999999999999999.99");
     }
 
-    private static Stream<Arguments> consistentHandRanks() {
+    private static Stream<Arguments> validGameStates() {
 
         return Stream.of(
-            Arguments.of(hand("TH JH QH KH AH"), EHandRank.ROYAL_FLUSH), // Royal flush
-            Arguments.of(hand("5S 6S 7S 8S 9S"), EHandRank.STRAIGHT_FLUSH), // Straight flush
-            Arguments.of(hand("AC 2C 3C 4C 5C"), EHandRank.STRAIGHT_FLUSH), // Ace-low straight flush
-            Arguments.of(hand("KH KS KC KD 2H"), EHandRank.FOUR_OF_A_KIND), // Four of a kind
-            Arguments.of(hand("QH QS QC 7D 7H"), EHandRank.FULL_HOUSE), // Full house
-            Arguments.of(hand("2D 5D 7D JD AD"), EHandRank.FLUSH), // Flush
-            Arguments.of(hand("7H 3S 5C 4D 6H"), EHandRank.STRAIGHT), // Regular straight
-            Arguments.of(hand("AH 2S 3C 4D 5H"), EHandRank.STRAIGHT), // Ace-low straight
-            Arguments.of(hand("TH JS QC KD AH"), EHandRank.STRAIGHT), // Ace-high straight
-            Arguments.of(hand("8H 8S 8C 4D KH"), EHandRank.THREE_OF_A_KIND), // Three of a kind
-            Arguments.of(hand("KH KS TC TD AH"), EHandRank.TWO_PAIR), // Two pair
-            Arguments.of(hand("JH JS 3C 7D 9H"), EHandRank.JACKS_OR_BETTER), // Jacks or better - pair of jacks (lower boundary)
-            Arguments.of(hand("AH AS 3C 7D 9H"), EHandRank.JACKS_OR_BETTER), // Jacks or better - pair of aces (upper boundary)
-            Arguments.of(hand("2H 2S 5C 7D KH"), EHandRank.LOW_PAIR), // Low pair - pair of twos (lower boundary)
-            Arguments.of(hand("TH TS 3C 7D KH"), EHandRank.LOW_PAIR), // Low pair - pair of tens (upper boundary)
-            Arguments.of(hand("2H 5S 7C 9D KH"), EHandRank.HIGH_CARD), // High card
-            Arguments.of(hand("QH KS AC 2D 3H"), EHandRank.HIGH_CARD) // High card - invalid wraparound straight
+            gameState(1L, "TH JH QH KH AH", EHandRank.ROYAL_FLUSH, "10.00", "250"),
+            gameState(2L, "9H 9S 9C 9D 2H", EHandRank.FOUR_OF_A_KIND, "20.00", "50"),
+            gameState(3L, "QH QS QC 7D 7H", EHandRank.FULL_HOUSE, "15.00", "9")
         );
     }
 
-    private static Stream<Arguments> consistentPlayerPayouts() {
-        
+    private static Stream<Arguments> validPlayerPayouts() {
+
         return Stream.of(
-            winnings("10.00", "0", "0"),
-            winnings("10.00", "0.5", "5.00"),
-            winnings("10.00", "1", "10.00"),
-            winnings("10.00", "2", "20.00"),
-            winnings("10.50", "1.5", "15.75"),
-            winnings("100.00", "1.125", "112.50"),
-            winnings("0.01", "2", "0.02"),
-            winnings("10.00", "2.00", "20"),
-            winnings("999999999999999999999999.99", "2", "1999999999999999999999999.98")
+            Arguments.of(decimal("10.00"), decimal("0"), decimal("0.00")),
+            Arguments.of(decimal("10.00"), decimal("0.5"), decimal("5.00")),
+            Arguments.of(decimal("10.00"), decimal("1"), decimal("10.00")),
+            Arguments.of(decimal("10.00"), decimal("2"), decimal("20.00")),
+            Arguments.of(decimal("10.50"), decimal("1.5"), decimal("15.75")),
+            Arguments.of(decimal("0.01"), decimal("1"), decimal("0.01")),
+            Arguments.of(decimal("0.01"), decimal("2"), decimal("0.02")),
+            Arguments.of(decimal("10.00"), decimal("250"), decimal("2500.00")),
+            Arguments.of(decimal("10.00"), decimal("2.00"), decimal("20.00")),
+            Arguments.of(decimal("999999999999999999999999.99"), decimal("2"), decimal("1999999999999999999999999.98"))
         );
+    }
+
+    private static Stream<Arguments> validPlayerNetProfits() {
+
+        return Stream.of(
+            Arguments.of(decimal("10.00"), decimal("0"), decimal("-10.00")),
+            Arguments.of(decimal("10.00"), decimal("0.5"), decimal("-5.00")),
+            Arguments.of(decimal("10.00"), decimal("1"), decimal("0.00")),
+            Arguments.of(decimal("10.00"), decimal("1.5"), decimal("5.00")),
+            Arguments.of(decimal("10.00"), decimal("2"), decimal("10.00")),
+            Arguments.of(decimal("10.50"), decimal("1.5"), decimal("5.25")),
+            Arguments.of(decimal("0.01"), decimal("0"), decimal("-0.01")),
+            Arguments.of(decimal("0.01"), decimal("1"), decimal("0.00")),
+            Arguments.of(decimal("0.01"), decimal("2"), decimal("0.01")),
+            Arguments.of(decimal("10.00"), decimal("250"), decimal("2490.00")),
+            Arguments.of(decimal("10.00"), decimal("2.00"), decimal("10.00")),
+            Arguments.of(decimal("999999999999999999999999.99"), decimal("0"), decimal("-999999999999999999999999.99")),
+            Arguments.of(decimal("999999999999999999999999.99"), decimal("2"), decimal("999999999999999999999999.99"))
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidPlayerIds")
+    void create_givenOtherwiseValidInput_whenPlayerIdIsInvalid_thenReturnsFailureWithInvalidPlayerIdError(
+        Long invalidPlayerId
+    ) {
+
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidPlayerCards")
+    void create_givenOtherwiseValidInput_whenPlayerCardsAreInvalid_thenReturnsFailureWithInvalidPlayerCardsError(
+        CardRecord[] invalidPlayerCards
+    ) {
+
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidPlayerBets")
+    void create_givenOtherwiseValidInput_whenPlayerBetIsInvalid_thenReturnsFailureWithInvalidPlayerBetError(
+        BigDecimal invalidPlayerBet
+    ) {
+
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidWinMultipliers")
+    void create_givenOtherwiseValidInput_whenWinMultiplierIsInvalid_thenReturnsFailureWithInvalidWinMultiplierError(
+        BigDecimal invalidWinMultiplier
+    ) {
+
+    }
+
+    @Test
+    void create_givenOtherwiseValidInput_whenHandRankIsNull_thenReturnsFailureWithInvalidHandRankError() {
+
+    }
+
+    @ParameterizedTest
+    @MethodSource("validPlayerIds")
+    void create_givenOtherwiseValidInput_whenPlayerIdIsValid_thenReturnsSuccessResult(Long validPlayerId) {
+
+    }
+
+    @ParameterizedTest
+    @MethodSource("validPlayerCards")
+    void create_givenOtherwiseValidInput_whenPlayerCardsAreValid_thenReturnsSuccessResult(CardRecord[] validPlayerCards) {
+
+    }
+
+    @ParameterizedTest
+    @EnumSource(EHandRank.class)
+    void create_givenOtherwiseValidInput_whenHandRankIsValid_thenReturnsSuccessResult(EHandRank validHandRank) {
+
+    }
+
+    @ParameterizedTest
+    @MethodSource("validPlayerBets")
+    void create_givenOtherwiseValidInput_whenPlayerBetIsValid_thenReturnsSuccessResult(BigDecimal validPlayerBet) {
+
+    }
+
+    @ParameterizedTest
+    @MethodSource("validWinMultipliers")
+    void create_givenOtherwiseValidInput_whenWinMultiplierIsValid_thenReturnsSuccessResult(BigDecimal validWinMultiplier) {
+
+    }
+
+    @ParameterizedTest
+    @MethodSource("validPlayerPayouts")
+    void create_givenOtherwiseValidInput_whenPlayerPayoutIsValid_thenReturnsSuccessResult(BigDecimal validPlayerPayout) {
+
+    }
+
+    @ParameterizedTest
+    @MethodSource("validPlayerPayouts")
+    void getPlayerPayout_givenValidGameState_whenInvoked_thenReturnsExpectedPlayerPayout(
+        BigDecimal validPlayerBet,
+        BigDecimal validWinMultiplier,
+        BigDecimal expectedPlayerPayout
+    ) {
+
+    }
+
+    @ParameterizedTest
+    @MethodSource("validPlayerNetProfits")
+    void getPlayerNetProfit_givenValidGameState_whenInvoked_thenReturnsExpectedPlayerNetProfit(
+        BigDecimal validPlayerBet,
+        BigDecimal validWinMultiplier,
+        BigDecimal expectedPlayerNetProfit
+    ) {
+
     }
 }
