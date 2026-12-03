@@ -9,18 +9,22 @@ import com.korobov.onehandpoker.utilities.IError;
 import com.korobov.onehandpoker.utilities.Result;
 
 /**
- * Defines the contract for executing the game mechanics of One-Hand Poker.
+ * Defines the contract for constructing completed game state models.
  *
  * <p>
- * Implementations are responsible for generating the player's hand,
- * evaluating the hand rank and determining the corresponding
- * payout multiplier according to the game rules.
+ * Implementations are responsible for validating the supplied
+ * parameters and constructing a valid game state model without
+ * an assigned game identifier.
  * </p>
  *
  * <p>
- * The engine delegates the construction of the completed game state
- * model to the game state factory and does not perform persistence
- * or communication with external services.
+ * The factory does not execute game mechanics, perform persistence
+ * or communicate with external services.
+ * </p>
+ *
+ * <p>
+ * Construction failures are represented using the application's
+ * result and error contracts.
  * </p>
  */
 public interface IGameStateFactory {
