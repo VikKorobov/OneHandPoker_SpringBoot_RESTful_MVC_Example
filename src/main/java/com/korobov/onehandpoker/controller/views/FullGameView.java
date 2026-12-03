@@ -12,7 +12,7 @@ import com.korobov.onehandpoker.model.components.EHandRank;
  *
  * @param gameId the game ID.
  * @param playerCards the dealt cards.
- * @param gameResult the evaluated hand.
+ * @param handRank the evaluated hand.
  * @param playerBet the amount wagered.
  * @param payoutMultiplier the payout multiplier.
  * @param playerPayout the gross payout.
@@ -21,7 +21,7 @@ import com.korobov.onehandpoker.model.components.EHandRank;
 public record FullGameView(
         Long gameId,
         Iterable<CardRecord> playerCards,
-        EHandRank gameResult,
+        EHandRank handRank,
         BigDecimal playerBet,
         BigDecimal payoutMultiplier,
         BigDecimal playerPayout,
@@ -37,7 +37,7 @@ public record FullGameView(
 
         Objects.requireNonNull(gameId);
         Objects.requireNonNull(playerCards);
-        Objects.requireNonNull(gameResult);
+        Objects.requireNonNull(handRank);
         Objects.requireNonNull(playerBet);
         Objects.requireNonNull(payoutMultiplier);
         Objects.requireNonNull(playerPayout);
