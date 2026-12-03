@@ -7,7 +7,7 @@ import com.korobov.onehandpoker.model.IGameStateModel;
  * 
  * @see IGameStateModel
  */
-public enum EGameResult {
+public enum EHandRank {
     ROYAL_FLUSH,
     STRAIGHT_FLUSH,
     FOUR_OF_A_KIND,

@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 import com.korobov.onehandpoker.model.IGameStateModel;
 import com.korobov.onehandpoker.model.components.CardRecord;
-import com.korobov.onehandpoker.model.components.EGameResult;
+import com.korobov.onehandpoker.model.components.EHandRank;
 import com.korobov.onehandpoker.utilities.IError;
 import com.korobov.onehandpoker.utilities.Result;
 
@@ -29,17 +29,19 @@ public interface IGameStateFactory {
      * @param playerId the positive player ID.
      * @param playerBet the positive amount wagered.
      * @param playerCards the five distinct cards.
-     * @param gameState the evaluated hand.
-     * @param winMultiplier the non-negative payout multiplier.
-     * @param playerWinnings the non-negative gross payout.
+     * @param handRank the evaluated hand.
+     * @param payoutMultiplier the non-negative payout multiplier.
+     * @param playerPayout the non-negative gross payout.
+     * @param playerNetProfit the net profit, which may be negative if the player lost money.
      * @return the constructed game model or an error.
      */
     Result<IGameStateModel, IError> create(
             Long playerId,
             BigDecimal playerBet,
             Iterable<CardRecord> playerCards,
-            EGameResult gameState,
-            BigDecimal winMultiplier,
-            BigDecimal playerWinnings
+            EHandRank handRank,
+            BigDecimal payoutMultiplier,
+            BigDecimal playerPayout,
+            BigDecimal playerNetProfit
     );
 }

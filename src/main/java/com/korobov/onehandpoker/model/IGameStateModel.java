@@ -3,7 +3,7 @@ package com.korobov.onehandpoker.model;
 import java.math.BigDecimal;
 
 import com.korobov.onehandpoker.model.components.CardRecord;
-import com.korobov.onehandpoker.model.components.EGameResult;
+import com.korobov.onehandpoker.model.components.EHandRank;
 
 /**
  * Defines the contract for representing the state of a completed
@@ -48,7 +48,7 @@ public interface IGameStateModel {
     /**
      * @return the evaluated hand.
      */
-    EGameResult getGameResult();
+    EHandRank getHandRank();
 
     /**
      * @return the positive amount wagered.
@@ -58,10 +58,15 @@ public interface IGameStateModel {
     /**
      * @return the non-negative payout multiplier.
      */
-    BigDecimal getWinMultiplier();
+    BigDecimal getPayoutMultiplier();
     
     /**
      * @return the non-negative gross payout, including any returned stake.
      */
-    BigDecimal getPlayerWinnings();
+    BigDecimal getPlayerPayout();
+
+    /**
+     * @return the net profit, which may be negative if the player lost money.
+     */
+    BigDecimal getPlayerNetProfit();
 }

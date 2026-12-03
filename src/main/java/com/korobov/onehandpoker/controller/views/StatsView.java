@@ -15,6 +15,7 @@ import com.korobov.onehandpoker.model.IGameStateModel;
  * @param playerCount the number of distinct players.
  * @param winCount the number of games with a net gain.
  * @param lossCount the number of games with a net loss.
+ * @param breakEvenCount the number of games with zero net gain.
  * @param totalWinnings the sum of positive net gains.
  * @param totalLosses the sum of absolute net losses.
  * @param totalProfit the difference between winnings and losses.
@@ -24,6 +25,7 @@ public record StatsView(
         int playerCount,
         int winCount,
         int lossCount,
+        int breakEvenCount,
         BigDecimal totalWinnings,
         BigDecimal totalLosses,
         BigDecimal totalProfit) {
@@ -55,6 +57,7 @@ public record StatsView(
         int gameCount = 0;
         int winCount = 0;
         int lossCount = 0;
+        int breakEvenCount = 0;
 
         Set<Long> playerIds = new HashSet<>();
 
@@ -66,7 +69,7 @@ public record StatsView(
             gameCount++;
             playerIds.add(game.getPlayerId());
 
-            BigDecimal netGain = game.getPlayerWinnings().subtract(game.getPlayerBet());
+            BigDecimal netGain = game.getPlayerPayout().subtract(game.getPlayerBet());
 
             if (netGain.signum() > 0) {
 
@@ -77,6 +80,10 @@ public record StatsView(
 
                 lossCount++;
                 totalLosses = totalLosses.add(netGain.abs());
+            } 
+            else {
+
+                breakEvenCount++;
             }
         }
 
@@ -85,6 +92,7 @@ public record StatsView(
                 playerIds.size(),
                 winCount,
                 lossCount,
+                breakEvenCount,
                 totalWinnings,
                 totalLosses,
                 totalWinnings.subtract(totalLosses)

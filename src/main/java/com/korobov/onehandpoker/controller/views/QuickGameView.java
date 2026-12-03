@@ -12,13 +12,13 @@ import com.korobov.onehandpoker.model.components.CardRecord;
  * @param gameId the game ID.
  * @param playerCards the dealt cards.
  * @param playerBet the amount wagered.
- * @param playerWinnings the gross payout.
+ * @param playerPayout the gross payout.
  */
 public record QuickGameView(
         Long gameId,
         Iterable<CardRecord> playerCards,
         BigDecimal playerBet,
-        BigDecimal playerWinnings
+        BigDecimal playerPayout
 ) {
 
     /**
@@ -31,7 +31,7 @@ public record QuickGameView(
         Objects.requireNonNull(gameId);
         Objects.requireNonNull(playerCards);
         Objects.requireNonNull(playerBet);
-        Objects.requireNonNull(playerWinnings);
+        Objects.requireNonNull(playerPayout);
     }
 
     /**
@@ -49,7 +49,7 @@ public record QuickGameView(
                 model.getGameId(),
                 model.getPlayerCards(),
                 model.getPlayerBet(),
-                model.getPlayerWinnings()
+                model.getPlayerPayout()
         );
     }
 }

@@ -5,7 +5,7 @@ import java.util.Objects;
 
 import com.korobov.onehandpoker.model.IGameStateModel;
 import com.korobov.onehandpoker.model.components.CardRecord;
-import com.korobov.onehandpoker.model.components.EGameResult;
+import com.korobov.onehandpoker.model.components.EHandRank;
 
 /**
  * Represents a detailed view of a persisted game.
@@ -14,16 +14,18 @@ import com.korobov.onehandpoker.model.components.EGameResult;
  * @param playerCards the dealt cards.
  * @param gameResult the evaluated hand.
  * @param playerBet the amount wagered.
- * @param winMultiplier the payout multiplier.
- * @param playerWinnings the gross payout.
+ * @param payoutMultiplier the payout multiplier.
+ * @param playerPayout the gross payout.
+ * @param playerNetProfit the net profit, which may be negative if the player lost money.
  */
 public record FullGameView(
         Long gameId,
         Iterable<CardRecord> playerCards,
-        EGameResult gameResult,
+        EHandRank gameResult,
         BigDecimal playerBet,
-        BigDecimal winMultiplier,
-        BigDecimal playerWinnings
+        BigDecimal payoutMultiplier,
+        BigDecimal playerPayout,
+        BigDecimal playerNetProfit
 ) {
 
     /**
@@ -37,8 +39,9 @@ public record FullGameView(
         Objects.requireNonNull(playerCards);
         Objects.requireNonNull(gameResult);
         Objects.requireNonNull(playerBet);
-        Objects.requireNonNull(winMultiplier);
-        Objects.requireNonNull(playerWinnings);
+        Objects.requireNonNull(payoutMultiplier);
+        Objects.requireNonNull(playerPayout);
+        Objects.requireNonNull(playerNetProfit);
     }
 
     /**
@@ -55,10 +58,11 @@ public record FullGameView(
         return new FullGameView(
                 model.getGameId(),
                 model.getPlayerCards(),
-                model.getGameResult(),
+                model.getHandRank(),
                 model.getPlayerBet(),
-                model.getWinMultiplier(),
-                model.getPlayerWinnings()
+                model.getPayoutMultiplier(),
+                model.getPlayerPayout(),
+                model.getPlayerNetProfit()
         );
     }
 }
