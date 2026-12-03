@@ -19,7 +19,7 @@ public interface IError {
      *
      * @return the corresponding error code.
      */
-    EErrorCode getCode();
+    EErrorCategory getCode();
 
     /**
      * Retrieves the descriptive message associated with this error.

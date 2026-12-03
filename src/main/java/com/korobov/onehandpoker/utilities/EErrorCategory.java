@@ -13,31 +13,14 @@ package com.korobov.onehandpoker.utilities;
  * @author Korobov Viktor
  * @version 1.0
  */
-public enum EErrorCode {
+public enum EErrorCategory {
 
     /** Indicates that the provided request or input is invalid. */
-    BAD_REQUEST(400),
+    INVALID_INPUT,
 
     /** Indicates that the requested resource could not be found. */
-    NOT_FOUND(404),
+    NOT_FOUND,
 
     /** Indicates that an unexpected internal error has occurred. */
-    INTERNAL_ERROR(500);
-
-    private final int code;
-
-    EErrorCode(int code) {
-
-        this.code = code;
-    }
-
-    /**
-     * Retrieves the numeric code associated with this error category.
-     *
-     * @return the corresponding numeric error code.
-     */
-    public int getCode() {
-
-        return code;
-    }
+    INTERNAL_ERROR;
 }

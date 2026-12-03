@@ -2,31 +2,31 @@ package com.korobov.onehandpoker.model;
 
 import java.util.Objects;
 
-import com.korobov.onehandpoker.utilities.EErrorCode;
+import com.korobov.onehandpoker.utilities.EErrorCategory;
 import com.korobov.onehandpoker.utilities.IError;
 
 /**
  * Defines errors related to invalid game model data.
  * 
  * @see IGameStateModel
- * @see EErrorCode
+ * @see EErrorCategory
  * @see IError
  */
 public enum EModelError implements IError {
 
     ;
     
-    private final EErrorCode code;
+    private final EErrorCategory code;
     private final String message;
 
-    EModelError(EErrorCode code, String message) {
+    EModelError(EErrorCategory code, String message) {
 
         this.code = Objects.requireNonNull(code);
         this.message = Objects.requireNonNull(message);
     }
 
     @Override
-    public EErrorCode getCode() {
+    public EErrorCategory getCode() {
 
         return code;
     }
