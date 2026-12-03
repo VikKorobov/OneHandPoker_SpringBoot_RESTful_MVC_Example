@@ -61,12 +61,14 @@ public interface IGameStateModel {
     BigDecimal getPayoutMultiplier();
     
     /**
-     * @return the non-negative gross payout, including any returned stake.
+     * @return the non-negative gross payout calculated by
+     *         multiplying the player bet by the payout multiplier.
      */
     BigDecimal getPlayerPayout();
 
     /**
-     * @return the net profit, which may be negative if the player lost money.
+     * @return the signed net profit calculated by subtracting
+     *         the player bet from the gross payout.
      */
     BigDecimal getPlayerNetProfit();
 }
