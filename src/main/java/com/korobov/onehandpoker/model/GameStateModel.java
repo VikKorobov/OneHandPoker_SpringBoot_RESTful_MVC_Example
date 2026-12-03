@@ -3,7 +3,7 @@ package com.korobov.onehandpoker.model;
 import java.math.BigDecimal;
 
 import com.korobov.onehandpoker.model.components.CardRecord;
-import com.korobov.onehandpoker.model.components.EGameResult;
+import com.korobov.onehandpoker.model.components.EHandRank;
 import com.korobov.onehandpoker.utilities.IError;
 import com.korobov.onehandpoker.utilities.Result;
 
@@ -21,10 +21,11 @@ public class GameStateModel implements IGameStateModel{
 
     private Long playerId;
     private CardRecord[] playerCards;
-    private EGameResult gameResult;
+    private EHandRank handRank;
     private BigDecimal playerBet;
-    private BigDecimal winMultiplier;
-    private BigDecimal playerWinnings;
+    private BigDecimal playerWinMultiplier;
+    private BigDecimal playerPayout;
+    private BigDecimal playerNetProfit;
 
     //NOTE: A protected empty constructor is required by JPA.
     protected GameStateModel(){
@@ -34,28 +35,27 @@ public class GameStateModel implements IGameStateModel{
     private GameStateModel(
         Long playerId,
         CardRecord[] playerCards,
-        EGameResult gameResult,
+        EHandRank handRank,
         BigDecimal playerBet,
-        BigDecimal winMultiplier,
-        BigDecimal playerWinnings
+        BigDecimal playerWinMultiplier
     ){
 
         this.playerId = playerId;
         this.playerCards = playerCards;
-        this.gameResult = gameResult;
+        this.handRank = handRank;
         this.playerBet = playerBet;
-        this.winMultiplier = winMultiplier;
-        this.playerWinnings = playerWinnings;
+        this.playerWinMultiplier = playerWinMultiplier;
+        this.playerPayout = playerBet.multiply(playerWinMultiplier);
+        this.playerNetProfit = this.playerPayout.subtract(this.playerBet);
     }
 
     //NOTE: A static factory method to create a valid instance of GameStateModel and ensure domain integrity.
     public static Result<GameStateModel, IError> create(
         Long playerId,
         CardRecord[] playerCards,
-        EGameResult gameResult,
+        EHandRank handRank,
         BigDecimal playerBet,
-        BigDecimal winMultiplier,
-        BigDecimal playerWinnings
+        BigDecimal playerWinMultiplier
     ){
 
         //TODO: Auto-generated method stub
@@ -81,9 +81,9 @@ public class GameStateModel implements IGameStateModel{
     }
 
     @Override
-    public EGameResult getGameResult() {
+    public EHandRank getHandRank() {
         //TODO: Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getGameResult'");
+        throw new UnsupportedOperationException("Unimplemented method 'getHandRank'");
     }
 
     @Override
@@ -93,14 +93,20 @@ public class GameStateModel implements IGameStateModel{
     }
 
     @Override
-    public BigDecimal getWinMultiplier() {
+    public BigDecimal getPlayerPayout() {
         //TODO: Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getWinMultiplier'");
+        throw new UnsupportedOperationException("Unimplemented method 'getPlayerPayout'");
     }
 
     @Override
-    public BigDecimal getPlayerWinnings() {
+    public BigDecimal getPlayerNetProfit() {
         //TODO: Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getPlayerWinnings'");
+        throw new UnsupportedOperationException("Unimplemented method 'getPlayerNetProfit'");
+    }
+
+    @Override
+    public BigDecimal getPayoutMultiplier() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getPayoutMultiplier'");
     }
 }
