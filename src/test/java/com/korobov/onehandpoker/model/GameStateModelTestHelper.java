@@ -93,8 +93,7 @@ public class GameStateModelTestHelper {
         String cards,
         EHandRank handRank,
         String bet,
-        String multiplier,
-        String payout
+        String multiplier
     ) {
 
         return Arguments.of(
@@ -102,8 +101,7 @@ public class GameStateModelTestHelper {
             hand(cards),
             handRank,
             decimal(bet),
-            decimal(multiplier),
-            decimal(payout)
+            decimal(multiplier)
         );
     }
 }
