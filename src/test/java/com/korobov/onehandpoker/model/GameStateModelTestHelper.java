@@ -12,6 +12,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import com.korobov.onehandpoker.model.components.CardRecord;
 import com.korobov.onehandpoker.model.components.ECardRank;
 import com.korobov.onehandpoker.model.components.ECardSuit;
+import com.korobov.onehandpoker.model.components.EHandRank;
 
 public class GameStateModelTestHelper {
 
@@ -84,6 +85,25 @@ public class GameStateModelTestHelper {
             decimal(bet),
             decimal(multiplier),
             decimal(expected)
+        );
+    }
+
+    public static Arguments gameState(
+        Long playerId,
+        String cards,
+        EHandRank handRank,
+        String bet,
+        String multiplier,
+        String payout
+    ) {
+
+        return Arguments.of(
+            playerId,
+            hand(cards),
+            handRank,
+            decimal(bet),
+            decimal(multiplier),
+            decimal(payout)
         );
     }
 }
