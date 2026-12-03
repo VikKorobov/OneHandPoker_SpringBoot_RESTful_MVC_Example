@@ -44,10 +44,16 @@ public class GameStateModel implements IGameStateModel{
         this.playerId = playerId;
         this.playerCards = playerCards;
         this.handRank = handRank;
-        this.playerBet = playerBet;
-        this.playerWinMultiplier = playerWinMultiplier;
-        this.playerPayout = playerBet.multiply(playerWinMultiplier).setScale(2, RoundingMode.DOWN);;
-        this.playerNetProfit = this.playerPayout.subtract(this.playerBet);
+        
+        this.playerBet = playerBet.setScale(2, RoundingMode.UNNECESSARY);
+        this.playerWinMultiplier = playerWinMultiplier.setScale(1, RoundingMode.UNNECESSARY);
+
+        this.playerPayout = this.playerBet
+            .multiply(this.playerWinMultiplier)
+            .setScale(2, RoundingMode.DOWN);
+
+        this.playerNetProfit = this.playerPayout
+            .subtract(this.playerBet);
     }
 
     //NOTE: A static factory method to create a valid instance of GameStateModel and ensure domain integrity.
