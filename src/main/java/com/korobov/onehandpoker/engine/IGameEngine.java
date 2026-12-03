@@ -11,8 +11,8 @@ import com.korobov.onehandpoker.utilities.Result;
  *
  * <p>
  * Implementations are responsible for generating the player's hand,
- * evaluating the game result and determining the corresponding
- * payout according to the game rules.
+ * evaluating the hand rank and determining the corresponding
+ * payout multiplier according to the game rules.
  * </p>
  *
  * <p>

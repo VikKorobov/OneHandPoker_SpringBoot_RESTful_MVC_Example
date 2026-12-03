@@ -14,12 +14,13 @@ package com.korobov.onehandpoker.utilities;
  */
 public interface IError {
 
+
     /**
-     * Retrieves the error code associated with this error.
+     * Retrieves the category associated with this error.
      *
-     * @return the corresponding error code.
+     * @return the corresponding non-null error category.
      */
-    EErrorCategory getCode();
+    EErrorCategory getCategory();
 
     /**
      * Retrieves the descriptive message associated with this error.

@@ -26,7 +26,7 @@ public enum EControllerError implements IError {
     }
 
     @Override
-    public EErrorCategory getCode() {
+    public EErrorCategory getCategory() {
 
         return code;
     }

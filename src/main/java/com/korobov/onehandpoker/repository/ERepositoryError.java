@@ -26,7 +26,7 @@ public enum ERepositoryError implements IError {
     }
 
     @Override
-    public EErrorCategory getCode() {
+    public EErrorCategory getCategory() {
 
         return code;
     }
