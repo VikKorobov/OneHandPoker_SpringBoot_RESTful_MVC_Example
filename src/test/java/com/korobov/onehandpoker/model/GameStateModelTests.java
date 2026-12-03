@@ -3,12 +3,15 @@ package com.korobov.onehandpoker.model;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Stream;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.provider.Arguments;
 
 import com.korobov.onehandpoker.model.components.CardRecord;
 import com.korobov.onehandpoker.model.components.ECardRank;
 import com.korobov.onehandpoker.model.components.ECardSuit;
+import com.korobov.onehandpoker.model.components.EHandRank;
 
 class GameStateModelTests {
 
@@ -17,9 +20,9 @@ class GameStateModelTests {
         return Stream.of(null, 0L, -1L, Long.MIN_VALUE);
     }
 
-    private static Stream<EGameResult> invalidGameResults() {
+    private static Stream<EHandRank> invalidGameResults() {
 
-        return Stream.of((EGameResult) null);
+        return Stream.of((EHandRank) null);
     }
 
     private static Stream<BigDecimal> invalidPlayerBets() {
@@ -62,9 +65,9 @@ class GameStateModelTests {
     private static Stream<Arguments> inconsistentGameResults() {
 
         return Stream.of(
-            Arguments.of(hand("AH 2S 3C 4D 5H"), EGameResult.HIGH_CARD),
-            Arguments.of(hand("TH JS QC KD AH"), EGameResult.HIGH_CARD),
-            Arguments.of(hand("QH KS AC 2D 3H"), EGameResult.STRAIGHT)
+            Arguments.of(hand("AH 2S 3C 4D 5H"), EHandRank.HIGH_CARD),
+            Arguments.of(hand("TH JS QC KD AH"), EHandRank.HIGH_CARD),
+            Arguments.of(hand("QH KS AC 2D 3H"), EHandRank.STRAIGHT)
         );
     }
 
@@ -109,23 +112,23 @@ class GameStateModelTests {
     private static Stream<Arguments> consistentGameResults() {
 
         return Stream.of(
-            Arguments.of(hand("TH JH QH KH AH"), EGameResult.ROYAL_FLUSH), // Royal flush
-            Arguments.of(hand("5S 6S 7S 8S 9S"), EGameResult.STRAIGHT_FLUSH), // Straight flush
-            Arguments.of(hand("AC 2C 3C 4C 5C"), EGameResult.STRAIGHT_FLUSH), // Ace-low straight flush
-            Arguments.of(hand("KH KS KC KD 2H"), EGameResult.FOUR_OF_A_KIND), // Four of a kind
-            Arguments.of(hand("QH QS QC 7D 7H"), EGameResult.FULL_HOUSE), // Full house
-            Arguments.of(hand("2D 5D 7D JD AD"), EGameResult.FLUSH), // Flush
-            Arguments.of(hand("7H 3S 5C 4D 6H"), EGameResult.STRAIGHT), // Regular straight
-            Arguments.of(hand("AH 2S 3C 4D 5H"), EGameResult.STRAIGHT), // Ace-low straight
-            Arguments.of(hand("TH JS QC KD AH"), EGameResult.STRAIGHT), // Ace-high straight
-            Arguments.of(hand("8H 8S 8C 4D KH"), EGameResult.THREE_OF_A_KIND), // Three of a kind
-            Arguments.of(hand("KH KS TC TD AH"), EGameResult.TWO_PAIR), // Two pair
-            Arguments.of(hand("JH JS 3C 7D 9H"), EGameResult.JACKS_OR_BETTER), // Jacks or better - pair of jacks (lower boundary)
-            Arguments.of(hand("AH AS 3C 7D 9H"), EGameResult.JACKS_OR_BETTER), // Jacks or better - pair of aces (upper boundary)
-            Arguments.of(hand("2H 2S 5C 7D KH"), EGameResult.LOW_PAIR), // Low pair - pair of twos (lower boundary)
-            Arguments.of(hand("TH TS 3C 7D KH"), EGameResult.LOW_PAIR), // Low pair - pair of tens (upper boundary)
-            Arguments.of(hand("2H 5S 7C 9D KH"), EGameResult.HIGH_CARD), // High card
-            Arguments.of(hand("QH KS AC 2D 3H"), EGameResult.HIGH_CARD) // High card - invalid wraparound straight
+            Arguments.of(hand("TH JH QH KH AH"), EHandRank.ROYAL_FLUSH), // Royal flush
+            Arguments.of(hand("5S 6S 7S 8S 9S"), EHandRank.STRAIGHT_FLUSH), // Straight flush
+            Arguments.of(hand("AC 2C 3C 4C 5C"), EHandRank.STRAIGHT_FLUSH), // Ace-low straight flush
+            Arguments.of(hand("KH KS KC KD 2H"), EHandRank.FOUR_OF_A_KIND), // Four of a kind
+            Arguments.of(hand("QH QS QC 7D 7H"), EHandRank.FULL_HOUSE), // Full house
+            Arguments.of(hand("2D 5D 7D JD AD"), EHandRank.FLUSH), // Flush
+            Arguments.of(hand("7H 3S 5C 4D 6H"), EHandRank.STRAIGHT), // Regular straight
+            Arguments.of(hand("AH 2S 3C 4D 5H"), EHandRank.STRAIGHT), // Ace-low straight
+            Arguments.of(hand("TH JS QC KD AH"), EHandRank.STRAIGHT), // Ace-high straight
+            Arguments.of(hand("8H 8S 8C 4D KH"), EHandRank.THREE_OF_A_KIND), // Three of a kind
+            Arguments.of(hand("KH KS TC TD AH"), EHandRank.TWO_PAIR), // Two pair
+            Arguments.of(hand("JH JS 3C 7D 9H"), EHandRank.JACKS_OR_BETTER), // Jacks or better - pair of jacks (lower boundary)
+            Arguments.of(hand("AH AS 3C 7D 9H"), EHandRank.JACKS_OR_BETTER), // Jacks or better - pair of aces (upper boundary)
+            Arguments.of(hand("2H 2S 5C 7D KH"), EHandRank.LOW_PAIR), // Low pair - pair of twos (lower boundary)
+            Arguments.of(hand("TH TS 3C 7D KH"), EHandRank.LOW_PAIR), // Low pair - pair of tens (upper boundary)
+            Arguments.of(hand("2H 5S 7C 9D KH"), EHandRank.HIGH_CARD), // High card
+            Arguments.of(hand("QH KS AC 2D 3H"), EHandRank.HIGH_CARD) // High card - invalid wraparound straight
         );
     }
 
