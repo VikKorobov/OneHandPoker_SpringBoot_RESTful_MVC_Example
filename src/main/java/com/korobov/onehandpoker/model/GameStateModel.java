@@ -1,6 +1,7 @@
 package com.korobov.onehandpoker.model;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import com.korobov.onehandpoker.model.components.CardRecord;
 import com.korobov.onehandpoker.model.components.EHandRank;
@@ -45,7 +46,7 @@ public class GameStateModel implements IGameStateModel{
         this.handRank = handRank;
         this.playerBet = playerBet;
         this.playerWinMultiplier = playerWinMultiplier;
-        this.playerPayout = playerBet.multiply(playerWinMultiplier);
+        this.playerPayout = playerBet.multiply(playerWinMultiplier).setScale(2, RoundingMode.DOWN);;
         this.playerNetProfit = this.playerPayout.subtract(this.playerBet);
     }
 
