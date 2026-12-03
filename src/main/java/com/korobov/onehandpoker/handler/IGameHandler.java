@@ -48,10 +48,12 @@ public interface IGameHandler {
     Result<Iterable<IGameStateModel>, IError> getGames();
 
     /**
-     * Retrieves all persisted games of a player.
+     * Verifies the existence of the specified player and retrieves
+     * all persisted games associated with that player.
      *
-     * @param id the player ID.
-     * @return the game models, an empty collection or an error.
+     * @param id the positive player ID.
+     * @return the player's game models, an empty collection
+     *         if no games exist, or an error.
      */
     Result<Iterable<IGameStateModel>, IError> getPlayerGames(Long id);
 }
