@@ -14,13 +14,13 @@ class GameStateModelTestDataBuilder {
     private final Iterable<CardRecord> VALID_PLAYER_CARDS = hand("TH JH QH KH AH");
     private final EHandRank VALID_HAND_RANK = EHandRank.ROYAL_FLUSH;
     private final BigDecimal VALID_PLAYER_BET = decimal("10.00");
-    private final BigDecimal VALID_WIN_MULTIPLIER = decimal("250");
+    private final BigDecimal VALID_PAYOUT_MULTIPLIER = decimal("250");
 
     private Long PlayerId = VALID_PLAYER_ID;
     private Iterable<CardRecord> PlayerCards = VALID_PLAYER_CARDS;
     private EHandRank HandRank = VALID_HAND_RANK;
     private BigDecimal PlayerBet = VALID_PLAYER_BET;
-    private BigDecimal WinMultiplier = VALID_WIN_MULTIPLIER;
+    private BigDecimal PayoutMultiplier = VALID_PAYOUT_MULTIPLIER;
 
     GameStateModelTestDataBuilder withPlayerId(Long testPlayerId) {
 
@@ -46,9 +46,9 @@ class GameStateModelTestDataBuilder {
         return this;
     }
 
-    GameStateModelTestDataBuilder withWinMultiplier(BigDecimal testWinMultiplier) {
+    GameStateModelTestDataBuilder withPayoutMultiplier(BigDecimal testPayoutMultiplier) {
 
-        this.WinMultiplier = testWinMultiplier;
+        this.PayoutMultiplier = testPayoutMultiplier;
         return this;
     }
 
@@ -59,7 +59,7 @@ class GameStateModelTestDataBuilder {
             PlayerCards,
             HandRank,
             PlayerBet,
-            WinMultiplier
+            PayoutMultiplier
         );
     }
 }

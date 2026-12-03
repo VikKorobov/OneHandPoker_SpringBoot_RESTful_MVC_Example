@@ -25,7 +25,7 @@ public class GameStateModel implements IGameStateModel{
     private Iterable<CardRecord> playerCards;
     private EHandRank handRank;
     private BigDecimal playerBet;
-    private BigDecimal playerWinMultiplier;
+    private BigDecimal payoutMultiplier;
     private BigDecimal playerPayout;
     private BigDecimal playerNetProfit;
 
@@ -39,7 +39,7 @@ public class GameStateModel implements IGameStateModel{
         Iterable<CardRecord> playerCards,
         EHandRank handRank,
         BigDecimal playerBet,
-        BigDecimal playerWinMultiplier
+        BigDecimal payoutMultiplier
     ){
 
         this.playerId = playerId;
@@ -50,10 +50,10 @@ public class GameStateModel implements IGameStateModel{
             .toList();
 
         this.playerBet = playerBet.setScale(2, RoundingMode.UNNECESSARY);
-        this.playerWinMultiplier = playerWinMultiplier.setScale(1, RoundingMode.UNNECESSARY);
+        this.payoutMultiplier = payoutMultiplier.setScale(1, RoundingMode.UNNECESSARY);
 
         this.playerPayout = this.playerBet
-            .multiply(this.playerWinMultiplier)
+            .multiply(this.payoutMultiplier)
             .setScale(2, RoundingMode.DOWN);
 
         this.playerNetProfit = this.playerPayout
@@ -66,7 +66,7 @@ public class GameStateModel implements IGameStateModel{
         Iterable<CardRecord> playerCards,
         EHandRank handRank,
         BigDecimal playerBet,
-        BigDecimal playerWinMultiplier
+        BigDecimal payoutMultiplier
     ){
 
         //TODO: Auto-generated method stub
