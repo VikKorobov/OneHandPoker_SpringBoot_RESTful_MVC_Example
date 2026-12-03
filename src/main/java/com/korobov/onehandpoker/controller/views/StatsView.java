@@ -69,17 +69,17 @@ public record StatsView(
             gameCount++;
             playerIds.add(game.getPlayerId());
 
-            BigDecimal netGain = game.getPlayerPayout().subtract(game.getPlayerBet());
-
-            if (netGain.signum() > 0) {
+            BigDecimal netProfit = game.getPlayerNetProfit();
+            
+            if (netProfit.signum() > 0) {
 
                 winCount++;
-                totalWinnings = totalWinnings.add(netGain);
+                totalWinnings = totalWinnings.add(netProfit);
             } 
-            else if (netGain.signum() < 0) {
+            else if (netProfit.signum() < 0) {
 
                 lossCount++;
-                totalLosses = totalLosses.add(netGain.abs());
+                totalLosses = totalLosses.add(netProfit.abs());
             } 
             else {
 
