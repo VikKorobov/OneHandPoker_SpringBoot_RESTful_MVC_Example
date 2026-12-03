@@ -10,5 +10,5 @@ record GameStateModelTestData(
     Iterable<CardRecord> playerCards,
     EHandRank handRank,
     BigDecimal playerBet,
-    BigDecimal winMultiplier
+    BigDecimal payoutMultiplier
 ) {}
