@@ -2,6 +2,7 @@ package com.korobov.onehandpoker.model;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.stream.StreamSupport;
 
 import com.korobov.onehandpoker.model.components.CardRecord;
 import com.korobov.onehandpoker.model.components.EHandRank;
@@ -21,7 +22,7 @@ public class GameStateModel implements IGameStateModel{
     private Long gameId;
 
     private Long playerId;
-    private CardRecord[] playerCards;
+    private Iterable<CardRecord> playerCards;
     private EHandRank handRank;
     private BigDecimal playerBet;
     private BigDecimal playerWinMultiplier;
@@ -35,16 +36,19 @@ public class GameStateModel implements IGameStateModel{
 
     private GameStateModel(
         Long playerId,
-        CardRecord[] playerCards,
+        Iterable<CardRecord> playerCards,
         EHandRank handRank,
         BigDecimal playerBet,
         BigDecimal playerWinMultiplier
     ){
 
         this.playerId = playerId;
-        this.playerCards = playerCards;
         this.handRank = handRank;
-        
+
+        this.playerCards = StreamSupport
+            .stream(playerCards.spliterator(), false)
+            .toList();
+
         this.playerBet = playerBet.setScale(2, RoundingMode.UNNECESSARY);
         this.playerWinMultiplier = playerWinMultiplier.setScale(1, RoundingMode.UNNECESSARY);
 
@@ -59,7 +63,7 @@ public class GameStateModel implements IGameStateModel{
     //NOTE: A static factory method to create a valid instance of GameStateModel and ensure domain integrity.
     public static Result<GameStateModel, IError> create(
         Long playerId,
-        CardRecord[] playerCards,
+        Iterable<CardRecord> playerCards,
         EHandRank handRank,
         BigDecimal playerBet,
         BigDecimal playerWinMultiplier

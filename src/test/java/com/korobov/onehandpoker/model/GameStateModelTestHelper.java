@@ -62,11 +62,11 @@ public class GameStateModelTestHelper {
             : Objects.requireNonNull(CARDS.get(code), "Unknown card: " + code);
     }
 
-    public static CardRecord[] hand(String notation) {
+    public static Iterable<CardRecord> hand(String notation) {
 
         return Arrays.stream(notation.strip().split("\\s+"))
             .map(GameStateModelTestHelper::card)
-            .toArray(CardRecord[]::new);
+            .toList();
     }
 
     public static BigDecimal decimal(String value) {

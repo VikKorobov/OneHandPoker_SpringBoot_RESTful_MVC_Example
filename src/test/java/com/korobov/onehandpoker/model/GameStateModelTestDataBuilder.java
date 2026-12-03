@@ -11,13 +11,13 @@ import static com.korobov.onehandpoker.model.GameStateModelTestHelper.decimal;
 class GameStateModelTestDataBuilder {
 
     private final Long VALID_PLAYER_ID = 1L;
-    private final CardRecord[] VALID_PLAYER_CARDS = hand("TH JH QH KH AH");
+    private final Iterable<CardRecord> VALID_PLAYER_CARDS = hand("TH JH QH KH AH");
     private final EHandRank VALID_HAND_RANK = EHandRank.ROYAL_FLUSH;
     private final BigDecimal VALID_PLAYER_BET = decimal("10.00");
     private final BigDecimal VALID_WIN_MULTIPLIER = decimal("250");
 
     private Long PlayerId = VALID_PLAYER_ID;
-    private CardRecord[] PlayerCards = VALID_PLAYER_CARDS;
+    private Iterable<CardRecord> PlayerCards = VALID_PLAYER_CARDS;
     private EHandRank HandRank = VALID_HAND_RANK;
     private BigDecimal PlayerBet = VALID_PLAYER_BET;
     private BigDecimal WinMultiplier = VALID_WIN_MULTIPLIER;
@@ -28,7 +28,7 @@ class GameStateModelTestDataBuilder {
         return this;
     }
 
-    GameStateModelTestDataBuilder withPlayerCards(CardRecord[] testPlayerCards) {
+    GameStateModelTestDataBuilder withPlayerCards(Iterable<CardRecord> testPlayerCards) {
 
         this.PlayerCards = testPlayerCards;
         return this;

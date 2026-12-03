@@ -7,7 +7,7 @@ import com.korobov.onehandpoker.model.components.EHandRank;
 
 record GameStateModelTestData(
     Long playerId,
-    CardRecord[] playerCards,
+    Iterable<CardRecord> playerCards,
     EHandRank handRank,
     BigDecimal playerBet,
     BigDecimal winMultiplier
