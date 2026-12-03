@@ -10,6 +10,5 @@ record GameStateModelTestData(
     CardRecord[] playerCards,
     EHandRank handRank,
     BigDecimal playerBet,
-    BigDecimal winMultiplier,
-    BigDecimal playerPayout
+    BigDecimal winMultiplier
 ) {}

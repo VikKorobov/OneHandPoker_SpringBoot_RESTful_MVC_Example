@@ -8,21 +8,19 @@ import com.korobov.onehandpoker.model.components.EHandRank;
 import static com.korobov.onehandpoker.model.GameStateModelTestHelper.hand;
 import static com.korobov.onehandpoker.model.GameStateModelTestHelper.decimal;
 
-final class GameStateModelTestDataBuilder {
+class GameStateModelTestDataBuilder {
 
     private final Long VALID_PLAYER_ID = 1L;
     private final CardRecord[] VALID_PLAYER_CARDS = hand("TH JH QH KH AH");
     private final EHandRank VALID_HAND_RANK = EHandRank.ROYAL_FLUSH;
     private final BigDecimal VALID_PLAYER_BET = decimal("10.00");
     private final BigDecimal VALID_WIN_MULTIPLIER = decimal("250");
-    private final BigDecimal VALID_PLAYER_PAYOUT = decimal("2500.00");
 
     private Long PlayerId = VALID_PLAYER_ID;
     private CardRecord[] PlayerCards = VALID_PLAYER_CARDS;
     private EHandRank HandRank = VALID_HAND_RANK;
     private BigDecimal PlayerBet = VALID_PLAYER_BET;
     private BigDecimal WinMultiplier = VALID_WIN_MULTIPLIER;
-    private BigDecimal PlayerPayout = VALID_PLAYER_PAYOUT;
 
     GameStateModelTestDataBuilder withPlayerId(Long testPlayerId) {
 
@@ -54,12 +52,6 @@ final class GameStateModelTestDataBuilder {
         return this;
     }
 
-    GameStateModelTestDataBuilder withPlayerPayout(BigDecimal testPlayerPayout) {
-
-        this.PlayerPayout = testPlayerPayout;
-        return this;
-    }
-
     GameStateModelTestData build() {
 
         return new GameStateModelTestData(
@@ -67,8 +59,7 @@ final class GameStateModelTestDataBuilder {
             PlayerCards,
             HandRank,
             PlayerBet,
-            WinMultiplier,
-            PlayerPayout
+            WinMultiplier
         );
     }
 }
