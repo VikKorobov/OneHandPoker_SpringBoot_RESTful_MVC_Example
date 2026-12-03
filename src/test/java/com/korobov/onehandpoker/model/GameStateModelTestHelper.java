@@ -68,7 +68,7 @@ public class GameStateModelTestHelper {
             .toArray(CardRecord[]::new);
     }
 
-    private static BigDecimal decimal(String value) {
+    public static BigDecimal decimal(String value) {
 
         return value == null ? null : new BigDecimal(value);
     }
@@ -78,7 +78,7 @@ public class GameStateModelTestHelper {
         return Arrays.stream(values).map(GameStateModelTestHelper::decimal);
     }
 
-    public static Arguments winnings(String bet, String multiplier, String expected) {
+    public static Arguments payouts(String bet, String multiplier, String expected) {
 
         return Arguments.of(
             decimal(bet),
