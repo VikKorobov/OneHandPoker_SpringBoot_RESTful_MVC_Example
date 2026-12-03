@@ -68,7 +68,7 @@ public class GameStateModelTestHelper {
             .toArray(CardRecord[]::new);
     }
 
-    public static BigDecimal decimal(String value) {
+    private static BigDecimal decimal(String value) {
 
         return value == null ? null : new BigDecimal(value);
     }

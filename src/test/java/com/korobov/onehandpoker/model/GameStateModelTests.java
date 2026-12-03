@@ -1,17 +1,16 @@
 package com.korobov.onehandpoker.model;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.provider.Arguments;
 
 import com.korobov.onehandpoker.model.components.CardRecord;
-import com.korobov.onehandpoker.model.components.ECardRank;
-import com.korobov.onehandpoker.model.components.ECardSuit;
 import com.korobov.onehandpoker.model.components.EHandRank;
+
+import static com.korobov.onehandpoker.model.GameStateModelTestHelper.decimals;
+import static com.korobov.onehandpoker.model.GameStateModelTestHelper.hand;
+import static com.korobov.onehandpoker.model.GameStateModelTestHelper.winnings;
 
 class GameStateModelTests {
 
@@ -20,7 +19,7 @@ class GameStateModelTests {
         return Stream.of(null, 0L, -1L, Long.MIN_VALUE);
     }
 
-    private static Stream<EHandRank> invalidGameResults() {
+    private static Stream<EHandRank> invalidHandRanks() {
 
         return Stream.of((EHandRank) null);
     }
@@ -35,7 +34,7 @@ class GameStateModelTests {
         return decimals(null, "-0.01", "-1.00", "-999999999999999999999999.99");
     }
 
-    private static Stream<BigDecimal> invalidPlayerWinnings() {
+    private static Stream<BigDecimal> invalidPlayerPayouts() {
 
         return decimals(null, "-0.01", "-1.00", "-999999999999999999999999.99", "1.999");
     }
@@ -62,7 +61,7 @@ class GameStateModelTests {
     }
 
 
-    private static Stream<Arguments> inconsistentGameResults() {
+    private static Stream<Arguments> inconsistentHandRanks() {
 
         return Stream.of(
             Arguments.of(hand("AH 2S 3C 4D 5H"), EHandRank.HIGH_CARD),
@@ -71,7 +70,7 @@ class GameStateModelTests {
         );
     }
 
-    private static Stream<Arguments> inconsistentPlayerWinnings() {
+    private static Stream<Arguments> inconsistentPlayerPayouts() {
         return Stream.of(
             winnings("10.00", "2", "19.99"),
             winnings("10.00", "2", "20.01"),
@@ -99,7 +98,7 @@ class GameStateModelTests {
         return decimals("0.01", "1", "1.00", "10.50", "999999999999999999999999.99");
     }
 
-    private static Stream<BigDecimal> validPlayerWinnings() {
+    private static Stream<BigDecimal> validPlayerPayouts() {
 
         return decimals("0", "0.00", "0.01", "1", "1.00", "10.50", "999999999999999999999999.99");
     }
@@ -109,7 +108,7 @@ class GameStateModelTests {
         return decimals("0", "0.00", "0.01", "0.5", "1", "1.00", "1.50", "2.555", "250.00", "999999999999999999999999.99");
     }
 
-    private static Stream<Arguments> consistentGameResults() {
+    private static Stream<Arguments> consistentHandRanks() {
 
         return Stream.of(
             Arguments.of(hand("TH JH QH KH AH"), EHandRank.ROYAL_FLUSH), // Royal flush
@@ -132,7 +131,7 @@ class GameStateModelTests {
         );
     }
 
-    private static Stream<Arguments> consistentPlayerWinnings() {
+    private static Stream<Arguments> consistentPlayerPayouts() {
         
         return Stream.of(
             winnings("10.00", "0", "0"),
