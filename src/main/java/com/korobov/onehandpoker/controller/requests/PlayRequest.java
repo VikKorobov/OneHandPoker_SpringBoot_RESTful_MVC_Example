@@ -2,6 +2,7 @@ package com.korobov.onehandpoker.controller.requests;
 
 import java.math.BigDecimal;
 
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
@@ -13,7 +14,7 @@ import jakarta.validation.constraints.Positive;
  */
 public record PlayRequest(
         @NotNull @Positive Long playerId,
-        @NotNull @Positive BigDecimal playerBet
+        @NotNull @Positive @Digits(integer = 10, fraction = 2) BigDecimal playerBet
 ) {
 
 }
