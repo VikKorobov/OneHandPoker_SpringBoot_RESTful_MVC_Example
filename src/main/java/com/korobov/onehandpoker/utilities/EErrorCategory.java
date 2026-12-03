@@ -1,17 +1,14 @@
 package com.korobov.onehandpoker.utilities;
 
 /**
- * Represents a standardized error code associated with a failed operation.
+ * Represents standardized categories of application errors.
  *
  * <p>
- * This enum defines common error categories and their corresponding
- * numeric codes, allowing errors from different application components
- * to be mapped consistently to HTTP responses without introducing
- * framework-specific dependencies.
+ * These categories allow errors originating from different
+ * application components to be handled uniformly without
+ * introducing dependencies on communication protocols
+ * or application frameworks.
  * </p>
- *
- * @author Korobov Viktor
- * @version 1.0
  */
 public enum EErrorCategory {
 
