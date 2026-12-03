@@ -9,16 +9,18 @@ import com.korobov.onehandpoker.utilities.IError;
 import com.korobov.onehandpoker.utilities.Result;
 
 /**
- * Defines the contract for constructing completed game state models.
+ * Defines the contract for executing the game mechanics of One-Hand Poker.
  *
  * <p>
- * Implementations are responsible for constructing valid game state
- * models from the results of a completed game simulation.
+ * Implementations are responsible for generating the player's hand,
+ * evaluating the hand rank and determining the corresponding
+ * payout multiplier according to the game rules.
  * </p>
  *
  * <p>
- * The factory does not execute game mechanics, assign persistent
- * game identifiers or perform persistence operations.
+ * The engine delegates the construction of the completed game state
+ * model to the game state factory and does not perform persistence
+ * or communication with external services.
  * </p>
  */
 public interface IGameStateFactory {
@@ -31,8 +33,6 @@ public interface IGameStateFactory {
      * @param playerCards the five distinct cards.
      * @param handRank the evaluated hand.
      * @param payoutMultiplier the non-negative payout multiplier.
-     * @param playerPayout the non-negative gross payout.
-     * @param playerNetProfit the net profit, which may be negative if the player lost money.
      * @return the constructed game model or an error.
      */
     Result<IGameStateModel, IError> create(
@@ -40,8 +40,6 @@ public interface IGameStateFactory {
             BigDecimal playerBet,
             Iterable<CardRecord> playerCards,
             EHandRank handRank,
-            BigDecimal payoutMultiplier,
-            BigDecimal playerPayout,
-            BigDecimal playerNetProfit
+            BigDecimal payoutMultiplier
     );
 }
