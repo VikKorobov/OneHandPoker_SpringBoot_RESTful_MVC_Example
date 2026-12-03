@@ -57,20 +57,11 @@ public interface IGameController {
     ResponseEntity<?> getGames();
 
     /**
-     * Retrieves all games of a player.
-     *
-     * @param id the player ID.
-     * @return the player's games or an error response.
-     */
-    @GetMapping("games/player/{id}")
-    ResponseEntity<?> getPlayerGames(@Positive @PathVariable Long id);
-
-    /**
      * Retrieves global game statistics.
      *
      * @return the statistics or an error response.
      */
-    @GetMapping("stats")
+    @GetMapping("games/stats")
     ResponseEntity<?> getStats();
 
     /**
@@ -79,8 +70,17 @@ public interface IGameController {
      * @param id the player ID.
      * @return the player's statistics or an error response.
      */
-    @GetMapping("stats/player/{id}")
+    @GetMapping("/player/{id}/stats")
     ResponseEntity<?> getPlayerStats(@Positive @PathVariable Long id);
+
+    /**
+     * Retrieves all games of a player.
+     *
+     * @param id the player ID.
+     * @return the player's games or an error response.
+     */
+    @GetMapping("/player/{id}/games")
+    ResponseEntity<?> getPlayerGames(@Positive @PathVariable Long id);
 
     //NOTE: The following two endpoints will serve static markdown files that are stored in the resources folder.
 
