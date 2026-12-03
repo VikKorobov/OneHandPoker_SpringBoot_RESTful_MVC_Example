@@ -16,8 +16,8 @@ import com.korobov.onehandpoker.model.IGameStateModel;
  * @param winCount the number of games with a net gain.
  * @param lossCount the number of games with a net loss.
  * @param breakEvenCount the number of games with zero net gain.
- * @param totalWinnings the sum of positive net gains.
- * @param totalLosses the sum of absolute net losses.
+ * @param grossProfit the sum of positive net gains.
+ * @param grossLoss the sum of absolute net losses.
  * @param totalProfit the difference between winnings and losses.
  */
 public record StatsView(
@@ -26,8 +26,8 @@ public record StatsView(
         int winCount,
         int lossCount,
         int breakEvenCount,
-        BigDecimal totalWinnings,
-        BigDecimal totalLosses,
+        BigDecimal grossProfit,
+        BigDecimal grossLoss,
         BigDecimal totalProfit) {
 
     /**
@@ -37,8 +37,8 @@ public record StatsView(
      */
     public StatsView {
 
-        Objects.requireNonNull(totalWinnings);
-        Objects.requireNonNull(totalLosses);
+        Objects.requireNonNull(grossProfit);
+        Objects.requireNonNull(grossLoss);
         Objects.requireNonNull(totalProfit);
     }
     
@@ -61,8 +61,8 @@ public record StatsView(
 
         Set<Long> playerIds = new HashSet<>();
 
-        BigDecimal totalWinnings = BigDecimal.ZERO;
-        BigDecimal totalLosses = BigDecimal.ZERO;
+        BigDecimal grossProfit = BigDecimal.ZERO;
+        BigDecimal grossLoss = BigDecimal.ZERO;
 
         for (IGameStateModel game : games) {
 
@@ -70,16 +70,16 @@ public record StatsView(
             playerIds.add(game.getPlayerId());
 
             BigDecimal netProfit = game.getPlayerNetProfit();
-            
+
             if (netProfit.signum() > 0) {
 
                 winCount++;
-                totalWinnings = totalWinnings.add(netProfit);
+                grossProfit = grossProfit.add(netProfit);
             } 
             else if (netProfit.signum() < 0) {
 
                 lossCount++;
-                totalLosses = totalLosses.add(netProfit.abs());
+                grossLoss = grossLoss.add(netProfit.abs());
             } 
             else {
 
@@ -93,9 +93,9 @@ public record StatsView(
                 winCount,
                 lossCount,
                 breakEvenCount,
-                totalWinnings,
-                totalLosses,
-                totalWinnings.subtract(totalLosses)
+                grossProfit,
+                grossLoss,
+                grossProfit.subtract(grossLoss)
         );
     }
 }
