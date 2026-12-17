@@ -12,7 +12,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
@@ -42,8 +43,10 @@ import static org.mockito.Mockito.when;
 class GameControllerTests {
 
     private static final String CASES = "com.korobov.onehandpoker.controller.GameControllerTestCases#";
-    private static final String RULES_PATH = "static/rules.md";
-    private static final String CHANCES_PATH = "static/chances.md";
+    private static final String RULES_PATH = "classpath:static/rules.md";
+    private static final String CHANCES_PATH = "classpath:static/chances.md";
+    private static final String RULES_TEXT = "# Rules";
+    private static final String CHANCES_TEXT = "# Chances";
     private static final Long PLAYER_ID = 1L;
     private static final Long GAME_ID = 5L;
     private static final BigDecimal PLAYER_BET = new BigDecimal("10.00");
@@ -54,6 +57,8 @@ class GameControllerTests {
     private static final EHandRank HAND_RANK = EHandRank.JACKS_OR_BETTER;
 
     @Mock private IGameHandler gameHandler;
+    @Mock private ResourceLoader resourceLoader;
+    @Mock private Resource document;
     @Mock private IGameStateModel game;
 
     @InjectMocks
@@ -76,7 +81,7 @@ class GameControllerTests {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(FullGameView.of(game), result.getBody());
         verify(gameHandler, times(1)).play(PLAYER_ID, PLAYER_BET);
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @ParameterizedTest
@@ -91,7 +96,7 @@ class GameControllerTests {
         assertEquals(expectedError, result.getBody());
         assertEquals(expectedError.getMessage(), ((IError) result.getBody()).getMessage());
         verify(gameHandler, times(1)).play(PLAYER_ID, PLAYER_BET);
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @Test
@@ -111,7 +116,7 @@ class GameControllerTests {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(FullGameView.of(game), result.getBody());
         verify(gameHandler, times(1)).getGame(GAME_ID);
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @ParameterizedTest
@@ -126,7 +131,7 @@ class GameControllerTests {
         assertEquals(expectedError, result.getBody());
         assertEquals(expectedError.getMessage(), ((IError) result.getBody()).getMessage());
         verify(gameHandler, times(1)).getGame(GAME_ID);
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @Test
@@ -143,7 +148,7 @@ class GameControllerTests {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertIterableEquals(List.of(QuickGameView.of(game)), (Iterable<?>) result.getBody());
         verify(gameHandler, times(1)).getGames();
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @Test
@@ -156,7 +161,7 @@ class GameControllerTests {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertIterableEquals(List.of(), (Iterable<?>) result.getBody());
         verify(gameHandler, times(1)).getGames();
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @Test
@@ -170,7 +175,7 @@ class GameControllerTests {
         assertEquals(ERepositoryError.RETRIEVAL_FAILED, result.getBody());
         assertEquals(ERepositoryError.RETRIEVAL_FAILED.getMessage(), ((IError) result.getBody()).getMessage());
         verify(gameHandler, times(1)).getGames();
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @Test
@@ -185,7 +190,7 @@ class GameControllerTests {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(StatsView.of(List.of(game)), result.getBody());
         verify(gameHandler, times(1)).getGames();
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @Test
@@ -198,7 +203,7 @@ class GameControllerTests {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(StatsView.of(List.of()), result.getBody());
         verify(gameHandler, times(1)).getGames();
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @Test
@@ -212,7 +217,7 @@ class GameControllerTests {
         assertEquals(ERepositoryError.RETRIEVAL_FAILED, result.getBody());
         assertEquals(ERepositoryError.RETRIEVAL_FAILED.getMessage(), ((IError) result.getBody()).getMessage());
         verify(gameHandler, times(1)).getGames();
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @Test
@@ -229,7 +234,7 @@ class GameControllerTests {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertIterableEquals(List.of(QuickGameView.of(game)), (Iterable<?>) result.getBody());
         verify(gameHandler, times(1)).getPlayerGames(PLAYER_ID);
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @Test
@@ -242,7 +247,7 @@ class GameControllerTests {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertIterableEquals(List.of(), (Iterable<?>) result.getBody());
         verify(gameHandler, times(1)).getPlayerGames(PLAYER_ID);
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @ParameterizedTest
@@ -260,7 +265,7 @@ class GameControllerTests {
         assertEquals(expectedError, result.getBody());
         assertEquals(expectedError.getMessage(), ((IError) result.getBody()).getMessage());
         verify(gameHandler, times(1)).getPlayerGames(PLAYER_ID);
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @Test
@@ -274,7 +279,7 @@ class GameControllerTests {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(PlayerView.of(PLAYER_ID, List.of(game)), result.getBody());
         verify(gameHandler, times(1)).getPlayerGames(PLAYER_ID);
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @Test
@@ -287,7 +292,7 @@ class GameControllerTests {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(PlayerView.of(PLAYER_ID, List.of()), result.getBody());
         verify(gameHandler, times(1)).getPlayerGames(PLAYER_ID);
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @ParameterizedTest
@@ -305,29 +310,107 @@ class GameControllerTests {
         assertEquals(expectedError, result.getBody());
         assertEquals(expectedError.getMessage(), ((IError) result.getBody()).getMessage());
         verify(gameHandler, times(1)).getPlayerGames(PLAYER_ID);
-        verifyNoMoreInteractions(gameHandler);
+        verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @Test
-    void getRules_thenReturnsOkWithRulesMarkdown() throws IOException {
+    void getRules_whenDocumentIsPresent_thenReturnsOkWithMarkdown() throws IOException {
+
+        when(resourceLoader.getResource(RULES_PATH)).thenReturn(document);
+        when(document.exists()).thenReturn(true);
+        when(document.getContentAsString(StandardCharsets.UTF_8)).thenReturn(RULES_TEXT);
 
         var result = gameController.getRules();
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(MediaType.TEXT_MARKDOWN, result.getHeaders().getContentType());
-        assertEquals(new ClassPathResource(RULES_PATH).getContentAsString(StandardCharsets.UTF_8), result.getBody());
-        verifyNoMoreInteractions(gameHandler);
+        assertEquals(RULES_TEXT, result.getBody());
+        verify(resourceLoader, times(1)).getResource(RULES_PATH);
+        verify(document, times(1)).exists();
+        verify(document, times(1)).getContentAsString(StandardCharsets.UTF_8);
+        verifyNoMoreInteractions(gameHandler, resourceLoader, document);
     }
 
     @Test
-    void getChances_thenReturnsOkWithChancesMarkdown() throws IOException {
+    void getRules_whenDocumentIsMissing_thenReturnsRulesUnavailable() {
+
+        when(resourceLoader.getResource(RULES_PATH)).thenReturn(document);
+        when(document.exists()).thenReturn(false);
+
+        var result = gameController.getRules();
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
+        assertEquals(EControllerError.RULES_UNAVAILABLE.getMessage(), result.getBody());
+        verify(resourceLoader, times(1)).getResource(RULES_PATH);
+        verify(document, times(1)).exists();
+        verifyNoMoreInteractions(gameHandler, resourceLoader, document);
+    }
+
+    @Test
+    void getRules_whenDocumentCannotBeRead_thenReturnsRulesUnavailable() throws IOException {
+
+        when(resourceLoader.getResource(RULES_PATH)).thenReturn(document);
+        when(document.exists()).thenReturn(true);
+        when(document.getContentAsString(StandardCharsets.UTF_8)).thenThrow(new IOException("unreadable"));
+
+        var result = gameController.getRules();
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
+        assertEquals(EControllerError.RULES_UNAVAILABLE.getMessage(), result.getBody());
+        verify(resourceLoader, times(1)).getResource(RULES_PATH);
+        verify(document, times(1)).exists();
+        verify(document, times(1)).getContentAsString(StandardCharsets.UTF_8);
+        verifyNoMoreInteractions(gameHandler, resourceLoader, document);
+    }
+
+    @Test
+    void getChances_whenDocumentIsPresent_thenReturnsOkWithMarkdown() throws IOException {
+
+        when(resourceLoader.getResource(CHANCES_PATH)).thenReturn(document);
+        when(document.exists()).thenReturn(true);
+        when(document.getContentAsString(StandardCharsets.UTF_8)).thenReturn(CHANCES_TEXT);
 
         var result = gameController.getChances();
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(MediaType.TEXT_MARKDOWN, result.getHeaders().getContentType());
-        assertEquals(new ClassPathResource(CHANCES_PATH).getContentAsString(StandardCharsets.UTF_8), result.getBody());
-        verifyNoMoreInteractions(gameHandler);
+        assertEquals(CHANCES_TEXT, result.getBody());
+        verify(resourceLoader, times(1)).getResource(CHANCES_PATH);
+        verify(document, times(1)).exists();
+        verify(document, times(1)).getContentAsString(StandardCharsets.UTF_8);
+        verifyNoMoreInteractions(gameHandler, resourceLoader, document);
+    }
+
+    @Test
+    void getChances_whenDocumentIsMissing_thenReturnsChancesUnavailable() {
+
+        when(resourceLoader.getResource(CHANCES_PATH)).thenReturn(document);
+        when(document.exists()).thenReturn(false);
+
+        var result = gameController.getChances();
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
+        assertEquals(EControllerError.CHANCES_UNAVAILABLE.getMessage(), result.getBody());
+        verify(resourceLoader, times(1)).getResource(CHANCES_PATH);
+        verify(document, times(1)).exists();
+        verifyNoMoreInteractions(gameHandler, resourceLoader, document);
+    }
+
+    @Test
+    void getChances_whenDocumentCannotBeRead_thenReturnsChancesUnavailable() throws IOException {
+
+        when(resourceLoader.getResource(CHANCES_PATH)).thenReturn(document);
+        when(document.exists()).thenReturn(true);
+        when(document.getContentAsString(StandardCharsets.UTF_8)).thenThrow(new IOException("unreadable"));
+
+        var result = gameController.getChances();
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
+        assertEquals(EControllerError.CHANCES_UNAVAILABLE.getMessage(), result.getBody());
+        verify(resourceLoader, times(1)).getResource(CHANCES_PATH);
+        verify(document, times(1)).exists();
+        verify(document, times(1)).getContentAsString(StandardCharsets.UTF_8);
+        verifyNoMoreInteractions(gameHandler, resourceLoader, document);
     }
 
 }
