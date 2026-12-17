@@ -52,10 +52,8 @@ class GameStateModelTestCases {
         return Stream.of(
             hand("TH JH QH KH AH"),
             hand("TS JS QS KS AS"),
-            hand("TH"),
-            hand("TH JH"),
-            hand("TH TH JH QH KH"),
-            hand("TH JH QH KH AH AS")
+            hand("TD JD QD KD AD"),
+            hand("TC JC QC KC AC")
         );
     }
 
@@ -67,6 +65,32 @@ class GameStateModelTestCases {
     static Stream<BigDecimal> validPayoutMultipliers() {
 
         return decimals("0", "0.00", "0.1", "0.5", "1", "1.00", "1.50", "2.5", "250.00", "999999999999999999999999.9");
+    }
+
+    static Stream<Arguments> matchingHands() {
+
+        return Stream.of(
+            rankedHand("TH JH QH KH AH", EHandRank.ROYAL_FLUSH),
+            rankedHand("9H TH JH QH KH", EHandRank.STRAIGHT_FLUSH),
+            rankedHand("AH 2H 3H 4H 5H", EHandRank.STRAIGHT_FLUSH),
+            rankedHand("9H 9S 9C 9D 2H", EHandRank.FOUR_OF_A_KIND),
+            rankedHand("QH QS QC 7D 7H", EHandRank.FULL_HOUSE),
+            rankedHand("2H 5H 7H 9H KH", EHandRank.FLUSH),
+            rankedHand("AH 3H 5H 7H 9H", EHandRank.FLUSH),
+            rankedHand("9H TH JC QS KD", EHandRank.STRAIGHT),
+            rankedHand("TH JH QC KS AD", EHandRank.STRAIGHT),
+            rankedHand("AH 2D 3C 4S 5H", EHandRank.STRAIGHT),
+            rankedHand("9H 9S 9C 2D 3H", EHandRank.THREE_OF_A_KIND),
+            rankedHand("KH KD QH QD 2C", EHandRank.TWO_PAIR),
+            rankedHand("JH JD TH TD 6H", EHandRank.TWO_PAIR),
+            rankedHand("JH JD 3C 4S 6H", EHandRank.JACKS_OR_BETTER),
+            rankedHand("AH AD 3C 5S 7H", EHandRank.JACKS_OR_BETTER),
+            rankedHand("TH TD 3C 4S 6H", EHandRank.LOW_PAIR),
+            rankedHand("2H 2D 4C 6S 8H", EHandRank.LOW_PAIR),
+            rankedHand("2H 5D 7C 9S KH", EHandRank.HIGH_CARD),
+            rankedHand("AH 2D 3C 4S 6H", EHandRank.HIGH_CARD),
+            rankedHand("KH AD 2C 3S 4H", EHandRank.HIGH_CARD)
+        );
     }
 
     static Stream<Arguments> validGameStates() {
@@ -117,5 +141,10 @@ class GameStateModelTestCases {
             Arguments.of(decimal("0.01"), decimal("1.9"), decimal("0.00")),
             Arguments.of(decimal("10.01"), decimal("1.5"), decimal("5.00"))
         );
+    }
+
+    private static Arguments rankedHand(String notation, EHandRank handRank) {
+
+        return Arguments.of(hand(notation), handRank);
     }
 }

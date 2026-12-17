@@ -5,7 +5,6 @@ import java.util.ArrayList;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.korobov.onehandpoker.model.components.CardRecord;
@@ -35,7 +34,6 @@ class GameStateModelTests {
         var result = GameStateModel.create(
             testData.playerId(),
             testData.playerCards(),
-            testData.handRank(),
             testData.playerBet(),
             testData.payoutMultiplier()
         );
@@ -55,7 +53,6 @@ class GameStateModelTests {
         var result = GameStateModel.create(
             testData.playerId(),
             testData.playerCards(),
-            testData.handRank(),
             testData.playerBet(),
             testData.payoutMultiplier()
         );
@@ -75,7 +72,6 @@ class GameStateModelTests {
         var result = GameStateModel.create(
             testData.playerId(),
             testData.playerCards(),
-            testData.handRank(),
             testData.playerBet(),
             testData.payoutMultiplier()
         );
@@ -95,32 +91,12 @@ class GameStateModelTests {
         var result = GameStateModel.create(
             testData.playerId(),
             testData.playerCards(),
-            testData.handRank(),
             testData.playerBet(),
             testData.payoutMultiplier()
         );
 
         assertTrue(result.isFailure());
         assertEquals(EModelError.INVALID_PAYOUT_MULTIPLIER, result.getFailureData());
-    }
-
-    @Test
-    void create_givenOtherwiseValidInput_whenHandRankIsNull_thenReturnsFailureWithInvalidHandRankError() {
-
-        var testData = testDataBuilder
-            .withHandRank(null)
-            .build();
-
-        var result = GameStateModel.create(
-            testData.playerId(),
-            testData.playerCards(),
-            testData.handRank(),
-            testData.playerBet(),
-            testData.payoutMultiplier()
-        );
-
-        assertTrue(result.isFailure());
-        assertEquals(EModelError.INVALID_HAND_RANK, result.getFailureData());
     }
 
     @Test
@@ -136,7 +112,6 @@ class GameStateModelTests {
         var result = GameStateModel.create(
             testData.playerId(),
             testData.playerCards(),
-            testData.handRank(),
             testData.playerBet(),
             testData.payoutMultiplier()
         );
@@ -164,7 +139,6 @@ class GameStateModelTests {
         var result = GameStateModel.create(
             testData.playerId(),
             testData.playerCards(),
-            testData.handRank(),
             testData.playerBet(),
             testData.payoutMultiplier()
         );
@@ -183,7 +157,6 @@ class GameStateModelTests {
         var result = GameStateModel.create(
             testData.playerId(),
             testData.playerCards(),
-            testData.handRank(),
             testData.playerBet(),
             testData.payoutMultiplier()
         );
@@ -192,22 +165,25 @@ class GameStateModelTests {
     }
 
     @ParameterizedTest
-    @EnumSource(EHandRank.class)
-    void create_givenOtherwiseValidInput_whenHandRankIsValid_thenReturnsSuccessResult(EHandRank validHandRank) {
+    @MethodSource(CASES + "matchingHands")
+    void create_givenHand_whenHandRankMatches_thenReturnsSuccessWithThatRank(
+        Iterable<CardRecord> playerCards,
+        EHandRank handRank
+    ) {
 
         var testData = testDataBuilder
-            .withHandRank(validHandRank)
+            .withPlayerCards(playerCards)
             .build();
 
         var result = GameStateModel.create(
             testData.playerId(),
             testData.playerCards(),
-            testData.handRank(),
             testData.playerBet(),
             testData.payoutMultiplier()
         );
 
         assertTrue(result.isSuccess());
+        assertEquals(handRank, result.getSuccessData().getHandRank());
     }
 
     @ParameterizedTest
@@ -221,7 +197,6 @@ class GameStateModelTests {
         var result = GameStateModel.create(
             testData.playerId(),
             testData.playerCards(),
-            testData.handRank(),
             testData.playerBet(),
             testData.payoutMultiplier()
         );
@@ -240,7 +215,6 @@ class GameStateModelTests {
         var result = GameStateModel.create(
             testData.playerId(),
             testData.playerCards(),
-            testData.handRank(),
             testData.playerBet(),
             testData.payoutMultiplier()
         );
@@ -261,7 +235,6 @@ class GameStateModelTests {
         var result = GameStateModel.create(
             validPlayerId,
             validPlayerCards,
-            validHandRank,
             validPlayerBet,
             validPayoutMultiplier
         );
@@ -297,7 +270,6 @@ class GameStateModelTests {
         var result = GameStateModel.create(
             testData.playerId(),
             testData.playerCards(),
-            testData.handRank(),
             testData.playerBet(),
             testData.payoutMultiplier()
         );
@@ -324,7 +296,6 @@ class GameStateModelTests {
         var result = GameStateModel.create(
             testData.playerId(),
             testData.playerCards(),
-            testData.handRank(),
             testData.playerBet(),
             testData.payoutMultiplier()
         );
