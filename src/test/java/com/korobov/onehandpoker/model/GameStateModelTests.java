@@ -2,137 +2,30 @@ package com.korobov.onehandpoker.model;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.korobov.onehandpoker.model.components.CardRecord;
 import com.korobov.onehandpoker.model.components.EHandRank;
 
-import static com.korobov.onehandpoker.model.GameStateModelTestHelper.decimal;
-import static com.korobov.onehandpoker.model.GameStateModelTestHelper.decimals;
 import static com.korobov.onehandpoker.model.GameStateModelTestHelper.hand;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertIterableEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.korobov.onehandpoker.model.GameStateModelTestHelper.gameState;
 
 class GameStateModelTests {
 
+    private static final String CASES = "com.korobov.onehandpoker.model.GameStateModelTestCases#";
+
     private final GameStateModelTestDataBuilder testDataBuilder = new GameStateModelTestDataBuilder();
 
-    private static Stream<Long> invalidPlayerIds() {
-
-        return Stream.of(null, 0L, -1L, Long.MIN_VALUE);
-    }
-
-    private static Stream<BigDecimal> invalidPlayerBets() {
-
-        return decimals(null, "0", "0.00", "-0.01", "-1.00", "-999999999999999999999999.99", "1.999");
-    }
-
-    private static Stream<BigDecimal> invalidPayoutMultipliers() {
-
-        return decimals(null, "-0.01", "-1.00", "-999999999999999999999999.99");
-    }
-
-    private static Stream<Iterable<CardRecord>> invalidPlayerCards() {
-
-        return Stream.of(
-            null,
-            Arrays.asList(new CardRecord[5]),
-            hand("TH JH QH KH null"),
-            hand("null JH QH KH"),
-            hand("TH JH QH null AH AS")
-        );
-    }
-
-    private static Stream<Long> validPlayerIds() {
-
-        return Stream.of(1L, 100L, Long.MAX_VALUE);
-    }
-
-    private static Stream<Iterable<CardRecord>> validPlayerCards() {
-
-        return Stream.of(
-            hand("TH JH QH KH AH"),
-            hand("TS JS QS KS AS"),
-            hand("TH"),
-            hand("TH JH"),
-            hand("TH TH JH QH KH"),
-            hand("TH JH QH KH AH AS")
-        );
-    }
-
-    private static Stream<BigDecimal> validPlayerBets() {
-
-        return decimals("0.01", "1", "1.00", "10.50", "999999999999999999999999.99");
-    }
-
-    private static Stream<BigDecimal> validPayoutMultipliers() {
-
-        return decimals("0", "0.00", "0.1", "0.5", "1", "1.00", "1.50", "2.5", "250.00", "999999999999999999999999.9");
-    }
-
-    private static Stream<Arguments> validGameStates() {
-
-        return Stream.of(
-            gameState(1L, "TH JH QH KH AH", EHandRank.ROYAL_FLUSH, "10.00", "250"),
-            gameState(2L, "9H 9S 9C 9D 2H", EHandRank.FOUR_OF_A_KIND, "20.00", "50"),
-            gameState(3L, "QH QS QC 7D 7H", EHandRank.FULL_HOUSE, "15.00", "9")
-        );
-    }
-
-    private static Stream<Arguments> validPlayerPayouts() {
-
-        return Stream.of(
-            Arguments.of(decimal("10.00"), decimal("0"), decimal("0.00")),
-            Arguments.of(decimal("10.00"), decimal("0.5"), decimal("5.00")),
-            Arguments.of(decimal("10.00"), decimal("1"), decimal("10.00")),
-            Arguments.of(decimal("10.00"), decimal("2"), decimal("20.00")),
-            Arguments.of(decimal("10.50"), decimal("1.5"), decimal("15.75")),
-            Arguments.of(decimal("0.01"), decimal("1"), decimal("0.01")),
-            Arguments.of(decimal("0.01"), decimal("2"), decimal("0.02")),
-            Arguments.of(decimal("10.00"), decimal("250"), decimal("2500.00")),
-            Arguments.of(decimal("10.00"), decimal("2.00"), decimal("20.00")),
-            Arguments.of(decimal("999999999999999999999999.99"), decimal("2"), decimal("1999999999999999999999999.98")),
-            Arguments.of(decimal("0.01"), decimal("0.5"), decimal("0.00")),
-            Arguments.of(decimal("0.01"), decimal("1.9"), decimal("0.01")),
-            Arguments.of(decimal("10.01"), decimal("1.5"), decimal("15.01"))
-        );
-    }
-
-    private static Stream<Arguments> validPlayerNetProfits() {
-
-        return Stream.of(
-            Arguments.of(decimal("10.00"), decimal("0"), decimal("-10.00")),
-            Arguments.of(decimal("10.00"), decimal("0.5"), decimal("-5.00")),
-            Arguments.of(decimal("10.00"), decimal("1"), decimal("0.00")),
-            Arguments.of(decimal("10.00"), decimal("1.5"), decimal("5.00")),
-            Arguments.of(decimal("10.00"), decimal("2"), decimal("10.00")),
-            Arguments.of(decimal("10.50"), decimal("1.5"), decimal("5.25")),
-            Arguments.of(decimal("0.01"), decimal("0"), decimal("-0.01")),
-            Arguments.of(decimal("0.01"), decimal("1"), decimal("0.00")),
-            Arguments.of(decimal("0.01"), decimal("2"), decimal("0.01")),
-            Arguments.of(decimal("10.00"), decimal("250"), decimal("2490.00")),
-            Arguments.of(decimal("10.00"), decimal("2.00"), decimal("10.00")),
-            Arguments.of(decimal("999999999999999999999999.99"), decimal("0"), decimal("-999999999999999999999999.99")),
-            Arguments.of(decimal("999999999999999999999999.99"), decimal("2"), decimal("999999999999999999999999.99")),
-            Arguments.of(decimal("0.01"), decimal("0.5"), decimal("-0.01")),
-            Arguments.of(decimal("0.01"), decimal("1.9"), decimal("0.00")),
-            Arguments.of(decimal("10.01"), decimal("1.5"), decimal("5.00"))
-        );
-    }
-
     @ParameterizedTest
-    @MethodSource("invalidPlayerIds")
+    @MethodSource(CASES + "invalidPlayerIds")
     void create_givenOtherwiseValidInput_whenPlayerIdIsInvalid_thenReturnsFailureWithInvalidPlayerIdError(Long invalidPlayerId) {
 
         var testData = testDataBuilder
@@ -152,7 +45,7 @@ class GameStateModelTests {
     }
 
     @ParameterizedTest
-    @MethodSource("invalidPlayerCards")
+    @MethodSource(CASES + "invalidPlayerCards")
     void create_givenOtherwiseValidInput_whenPlayerCardsAreInvalid_thenReturnsFailureWithInvalidPlayerCardsError(Iterable<CardRecord> invalidPlayerCards) {
         
         var testData = testDataBuilder
@@ -172,7 +65,7 @@ class GameStateModelTests {
     }
 
     @ParameterizedTest
-    @MethodSource("invalidPlayerBets")
+    @MethodSource(CASES + "invalidPlayerBets")
     void create_givenOtherwiseValidInput_whenPlayerBetIsInvalid_thenReturnsFailureWithInvalidPlayerBetError(BigDecimal invalidPlayerBet) {
 
         var testData = testDataBuilder
@@ -192,7 +85,7 @@ class GameStateModelTests {
     }
 
     @ParameterizedTest
-    @MethodSource("invalidPayoutMultipliers")
+    @MethodSource(CASES + "invalidPayoutMultipliers")
     void create_givenOtherwiseValidInput_whenPayoutMultiplierIsInvalid_thenReturnsFailureWithInvalidPayoutMultiplierError(BigDecimal invalidPayoutMultiplier) {
 
         var testData = testDataBuilder
@@ -261,7 +154,7 @@ class GameStateModelTests {
     }
 
     @ParameterizedTest
-    @MethodSource("validPlayerIds")
+    @MethodSource(CASES + "validPlayerIds")
     void create_givenOtherwiseValidInput_whenPlayerIdIsValid_thenReturnsSuccessResult(Long validPlayerId) {
 
         var testData = testDataBuilder
@@ -280,7 +173,7 @@ class GameStateModelTests {
     }
 
     @ParameterizedTest
-    @MethodSource("validPlayerCards")
+    @MethodSource(CASES + "validPlayerCards")
     void create_givenOtherwiseValidInput_whenPlayerCardsAreValid_thenReturnsSuccessResult(Iterable<CardRecord> validPlayerCards) {
 
         var testData = testDataBuilder
@@ -318,7 +211,7 @@ class GameStateModelTests {
     }
 
     @ParameterizedTest
-    @MethodSource("validPlayerBets")
+    @MethodSource(CASES + "validPlayerBets")
     void create_givenOtherwiseValidInput_whenPlayerBetIsValid_thenReturnsSuccessResult(BigDecimal validPlayerBet) {
 
         var testData = testDataBuilder
@@ -337,7 +230,7 @@ class GameStateModelTests {
     }
 
     @ParameterizedTest
-    @MethodSource("validPayoutMultipliers")
+    @MethodSource(CASES + "validPayoutMultipliers")
     void create_givenOtherwiseValidInput_whenWinMultiplierIsValid_thenReturnsSuccessResult(BigDecimal validWinMultiplier) {
 
         var testData = testDataBuilder
@@ -356,7 +249,7 @@ class GameStateModelTests {
     }
 
     @ParameterizedTest
-    @MethodSource("validGameStates")
+    @MethodSource(CASES + "validGameStates")
     void create_givenAllValidInput_WhenCalled_ThenReturnsSuccessResult(
         Long validPlayerId, 
         Iterable<CardRecord> validPlayerCards, 
@@ -389,7 +282,7 @@ class GameStateModelTests {
     }
 
     @ParameterizedTest
-    @MethodSource("validPlayerPayouts")
+    @MethodSource(CASES + "validPlayerPayouts")
     void getPlayerPayout_givenValidGameState_whenInvoked_thenReturnsExpectedPlayerPayout(
         BigDecimal validPlayerBet,
         BigDecimal validWinMultiplier,
@@ -417,7 +310,7 @@ class GameStateModelTests {
     }
 
     @ParameterizedTest
-    @MethodSource("validPlayerNetProfits")
+    @MethodSource(CASES + "validPlayerNetProfits")
     void getPlayerNetProfit_givenValidGameState_whenInvoked_thenReturnsExpectedPlayerNetProfit(
         BigDecimal validPlayerBet,
         BigDecimal validWinMultiplier,
