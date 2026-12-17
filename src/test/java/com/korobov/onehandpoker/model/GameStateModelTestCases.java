@@ -14,11 +14,7 @@ import static com.korobov.onehandpoker.model.GameStateModelTestHelper.decimals;
 import static com.korobov.onehandpoker.model.GameStateModelTestHelper.gameState;
 import static com.korobov.onehandpoker.model.GameStateModelTestHelper.hand;
 
-final class GameStateModelTestCases {
-
-    private GameStateModelTestCases() {
-
-    }
+class GameStateModelTestCases {
 
     static Stream<Long> invalidPlayerIds() {
 
