@@ -1,5 +1,9 @@
 package com.korobov.onehandpoker.repository;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.korobov.onehandpoker.model.GameStateModel;
+
 /**
  * Defines the intended Spring Data JPA repository contract
  * for the concrete game state entity.
@@ -17,7 +21,6 @@ package com.korobov.onehandpoker.repository;
  *
  * @see IGameStateRepository
  */
-public interface IGameStateJPARepository {
+public interface IGameStateJPARepository extends JpaRepository<GameStateModel, Long>{
     
-    //TODO: extend with JPA repository when concrete model implementation is created
 }

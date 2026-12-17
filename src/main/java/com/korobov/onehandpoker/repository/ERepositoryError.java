@@ -14,7 +14,10 @@ import com.korobov.onehandpoker.utilities.IError;
  */
 public enum ERepositoryError implements IError {
 
-    ;
+    GAME_NOT_FOUND(EErrorCategory.NOT_FOUND, "No game exists for the specified game ID."),
+    PLAYER_NOT_FOUND(EErrorCategory.NOT_FOUND, "No player exists for the specified player ID."),
+    PERSISTENCE_FAILED(EErrorCategory.INTERNAL_ERROR, "The game could not be persisted."),
+    RETRIEVAL_FAILED(EErrorCategory.INTERNAL_ERROR, "The persisted games could not be retrieved.");
     
     private final EErrorCategory code;
     private final String message;
