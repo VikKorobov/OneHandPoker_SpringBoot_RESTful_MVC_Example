@@ -14,7 +14,8 @@ import com.korobov.onehandpoker.utilities.IError;
  */
 public enum EControllerError implements IError {
 
-    ;
+    RULES_UNAVAILABLE(EErrorCategory.INTERNAL_ERROR, "The game rules could not be retrieved."),
+    CHANCES_UNAVAILABLE(EErrorCategory.INTERNAL_ERROR, "The game probabilities could not be retrieved.");
     
     private final EErrorCategory code;
     private final String message;
