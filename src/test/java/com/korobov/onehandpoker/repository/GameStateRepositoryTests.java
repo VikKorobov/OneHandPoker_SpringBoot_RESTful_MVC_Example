@@ -1,0 +1,183 @@
+package com.korobov.onehandpoker.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.korobov.onehandpoker.model.GameStateModel;
+import com.korobov.onehandpoker.utilities.IError;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertIterableEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class GameStateRepositoryTests {
+
+    private static final String CASES = "com.korobov.onehandpoker.repository.GameStateRepositoryTestCases#";
+    private static final Long STORED_GAME_ID = 5L;
+    private static final Long MISSING_GAME_ID = 99L;
+    private static final Long SOME_PLAYER_ID = 1L;
+    private static final Long OTHER_PLAYER_ID = 2L;
+
+    @Mock private IGameStateJPARepository jpaRepository;
+    @Mock private GameStateModel gameState;
+    @Mock private GameStateModel otherPlayersGame;
+
+    @InjectMocks
+    private GameStateRepository gameStateRepository;
+
+    @Test
+    void save_whenJpaSaveSucceeds_thenReturnsSuccessResultWithPersistedGame() {
+
+        when(jpaRepository.save(gameState)).thenReturn(gameState);
+
+        var result = gameStateRepository.save(gameState);
+
+        assertTrue(result.isSuccess());
+        assertSame(gameState, result.getSuccessData());
+    }
+
+    @ParameterizedTest
+    @MethodSource(CASES + "persistenceFailures")
+    void save_whenJpaSaveFails_thenReturnsFailureResultWithExpectedError(
+        RuntimeException jpaFailure,
+        IError expectedError
+    ) {
+
+        when(jpaRepository.save(gameState)).thenThrow(jpaFailure);
+
+        var result = gameStateRepository.save(gameState);
+
+        assertTrue(result.isFailure());
+        assertEquals(expectedError, result.getFailureData());
+        assertEquals(expectedError.getMessage(), result.getFailureData().getMessage());
+    }
+
+    @Test
+    void findById_whenGameExists_thenReturnsSuccessResultWithGame() {
+
+        when(jpaRepository.findById(STORED_GAME_ID)).thenReturn(Optional.of(gameState));
+
+        var result = gameStateRepository.findById(STORED_GAME_ID);
+
+        assertTrue(result.isSuccess());
+        assertSame(gameState, result.getSuccessData());
+    }
+
+    @Test
+    void findById_whenGameIsMissing_thenReturnsFailureResultWithGameNotFoundError() {
+
+        when(jpaRepository.findById(MISSING_GAME_ID)).thenReturn(Optional.empty());
+
+        var result = gameStateRepository.findById(MISSING_GAME_ID);
+
+        assertTrue(result.isFailure());
+        assertEquals(ERepositoryError.GAME_NOT_FOUND, result.getFailureData());
+        assertEquals(ERepositoryError.GAME_NOT_FOUND.getMessage(), result.getFailureData().getMessage());
+    }
+
+    @ParameterizedTest
+    @MethodSource(CASES + "retrievalFailures")
+    void findById_whenJpaRetrievalFails_thenReturnsFailureResultWithExpectedError(
+        RuntimeException jpaFailure,
+        IError expectedError
+    ) {
+
+        when(jpaRepository.findById(STORED_GAME_ID)).thenThrow(jpaFailure);
+
+        var result = gameStateRepository.findById(STORED_GAME_ID);
+
+        assertTrue(result.isFailure());
+        assertEquals(expectedError, result.getFailureData());
+        assertEquals(expectedError.getMessage(), result.getFailureData().getMessage());
+    }
+
+    @Test
+    void findAll_whenGamesExist_thenReturnsSuccessResultWithGames() {
+
+        when(jpaRepository.findAll()).thenReturn(List.of(gameState));
+
+        var result = gameStateRepository.findAll();
+
+        assertTrue(result.isSuccess());
+        assertIterableEquals(List.of(gameState), result.getSuccessData());
+    }
+
+    @Test
+    void findAll_whenNoGamesExist_thenReturnsSuccessResultWithEmptyCollection() {
+
+        when(jpaRepository.findAll()).thenReturn(List.of());
+
+        var result = gameStateRepository.findAll();
+
+        assertTrue(result.isSuccess());
+        assertIterableEquals(List.of(), result.getSuccessData());
+    }
+
+    @ParameterizedTest
+    @MethodSource(CASES + "retrievalFailures")
+    void findAll_whenJpaRetrievalFails_thenReturnsFailureResultWithExpectedError(
+        RuntimeException jpaFailure,
+        IError expectedError
+    ) {
+
+        when(jpaRepository.findAll()).thenThrow(jpaFailure);
+
+        var result = gameStateRepository.findAll();
+
+        assertTrue(result.isFailure());
+        assertEquals(expectedError, result.getFailureData());
+        assertEquals(expectedError.getMessage(), result.getFailureData().getMessage());
+    }
+
+    @Test
+    void findAllByPlayerId_whenStoredGamesIncludeThatPlayer_thenReturnsSuccessResultWithThoseGames() {
+
+        when(gameState.getPlayerId()).thenReturn(SOME_PLAYER_ID);
+        when(otherPlayersGame.getPlayerId()).thenReturn(OTHER_PLAYER_ID);
+        when(jpaRepository.findAll()).thenReturn(List.of(gameState, otherPlayersGame));
+
+        var result = gameStateRepository.findAllByPlayerId(SOME_PLAYER_ID);
+
+        assertTrue(result.isSuccess());
+        assertIterableEquals(List.of(gameState), result.getSuccessData());
+    }
+
+    @Test
+    void findAllByPlayerId_whenNoStoredGameBelongsToThatPlayer_thenReturnsSuccessResultWithEmptyCollection() {
+
+        when(otherPlayersGame.getPlayerId()).thenReturn(OTHER_PLAYER_ID);
+        when(jpaRepository.findAll()).thenReturn(List.of(otherPlayersGame));
+
+        var result = gameStateRepository.findAllByPlayerId(SOME_PLAYER_ID);
+
+        assertTrue(result.isSuccess());
+        assertIterableEquals(List.of(), result.getSuccessData());
+    }
+
+    @ParameterizedTest
+    @MethodSource(CASES + "retrievalFailures")
+    void findAllByPlayerId_whenJpaRetrievalFails_thenReturnsFailureResultWithExpectedError(
+        RuntimeException jpaFailure,
+        IError expectedError
+    ) {
+
+        when(jpaRepository.findAll()).thenThrow(jpaFailure);
+
+        var result = gameStateRepository.findAllByPlayerId(SOME_PLAYER_ID);
+
+        assertTrue(result.isFailure());
+        assertEquals(expectedError, result.getFailureData());
+        assertEquals(expectedError.getMessage(), result.getFailureData().getMessage());
+    }
+}
