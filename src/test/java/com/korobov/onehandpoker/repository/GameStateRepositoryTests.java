@@ -18,6 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertIterableEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,6 +48,8 @@ class GameStateRepositoryTests {
 
         assertTrue(result.isSuccess());
         assertSame(gameState, result.getSuccessData());
+        verify(jpaRepository, times(1)).save(gameState);
+        verifyNoMoreInteractions(jpaRepository);
     }
 
     @ParameterizedTest
@@ -61,6 +66,8 @@ class GameStateRepositoryTests {
         assertTrue(result.isFailure());
         assertEquals(expectedError, result.getFailureData());
         assertEquals(expectedError.getMessage(), result.getFailureData().getMessage());
+        verify(jpaRepository, times(1)).save(gameState);
+        verifyNoMoreInteractions(jpaRepository);
     }
 
     @Test
@@ -72,6 +79,8 @@ class GameStateRepositoryTests {
 
         assertTrue(result.isSuccess());
         assertSame(gameState, result.getSuccessData());
+        verify(jpaRepository, times(1)).findById(STORED_GAME_ID);
+        verifyNoMoreInteractions(jpaRepository);
     }
 
     @Test
@@ -84,6 +93,8 @@ class GameStateRepositoryTests {
         assertTrue(result.isFailure());
         assertEquals(ERepositoryError.GAME_NOT_FOUND, result.getFailureData());
         assertEquals(ERepositoryError.GAME_NOT_FOUND.getMessage(), result.getFailureData().getMessage());
+        verify(jpaRepository, times(1)).findById(MISSING_GAME_ID);
+        verifyNoMoreInteractions(jpaRepository);
     }
 
     @ParameterizedTest
@@ -100,6 +111,8 @@ class GameStateRepositoryTests {
         assertTrue(result.isFailure());
         assertEquals(expectedError, result.getFailureData());
         assertEquals(expectedError.getMessage(), result.getFailureData().getMessage());
+        verify(jpaRepository, times(1)).findById(STORED_GAME_ID);
+        verifyNoMoreInteractions(jpaRepository);
     }
 
     @Test
@@ -111,6 +124,8 @@ class GameStateRepositoryTests {
 
         assertTrue(result.isSuccess());
         assertIterableEquals(List.of(gameState), result.getSuccessData());
+        verify(jpaRepository, times(1)).findAll();
+        verifyNoMoreInteractions(jpaRepository);
     }
 
     @Test
@@ -122,6 +137,8 @@ class GameStateRepositoryTests {
 
         assertTrue(result.isSuccess());
         assertIterableEquals(List.of(), result.getSuccessData());
+        verify(jpaRepository, times(1)).findAll();
+        verifyNoMoreInteractions(jpaRepository);
     }
 
     @ParameterizedTest
@@ -138,6 +155,8 @@ class GameStateRepositoryTests {
         assertTrue(result.isFailure());
         assertEquals(expectedError, result.getFailureData());
         assertEquals(expectedError.getMessage(), result.getFailureData().getMessage());
+        verify(jpaRepository, times(1)).findAll();
+        verifyNoMoreInteractions(jpaRepository);
     }
 
     @Test
@@ -151,6 +170,10 @@ class GameStateRepositoryTests {
 
         assertTrue(result.isSuccess());
         assertIterableEquals(List.of(gameState), result.getSuccessData());
+        verify(jpaRepository, times(1)).findAll();
+        verify(gameState, times(1)).getPlayerId();
+        verify(otherPlayersGame, times(1)).getPlayerId();
+        verifyNoMoreInteractions(jpaRepository);
     }
 
     @Test
@@ -163,6 +186,9 @@ class GameStateRepositoryTests {
 
         assertTrue(result.isSuccess());
         assertIterableEquals(List.of(), result.getSuccessData());
+        verify(jpaRepository, times(1)).findAll();
+        verify(otherPlayersGame, times(1)).getPlayerId();
+        verifyNoMoreInteractions(jpaRepository);
     }
 
     @ParameterizedTest
@@ -179,5 +205,7 @@ class GameStateRepositoryTests {
         assertTrue(result.isFailure());
         assertEquals(expectedError, result.getFailureData());
         assertEquals(expectedError.getMessage(), result.getFailureData().getMessage());
+        verify(jpaRepository, times(1)).findAll();
+        verifyNoMoreInteractions(jpaRepository);
     }
 }
