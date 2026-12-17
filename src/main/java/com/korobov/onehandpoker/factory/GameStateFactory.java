@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 
 import com.korobov.onehandpoker.model.IGameStateModel;
 import com.korobov.onehandpoker.model.components.CardRecord;
-import com.korobov.onehandpoker.model.components.EHandRank;
 import com.korobov.onehandpoker.utilities.IError;
 import com.korobov.onehandpoker.utilities.Result;
 
@@ -15,7 +14,6 @@ public class GameStateFactory implements IGameStateFactory {
         Long playerId,
         BigDecimal playerBet,
         Iterable<CardRecord> playerCards,
-        EHandRank handRank,
         BigDecimal payoutMultiplier
     ) {
 

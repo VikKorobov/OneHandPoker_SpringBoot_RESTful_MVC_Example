@@ -19,7 +19,6 @@ class GameStateFactoryTestHelper {
             testData.playerId(),
             testData.playerBet(),
             testData.playerCards(),
-            testData.handRank(),
             testData.payoutMultiplier()
         );
     }
