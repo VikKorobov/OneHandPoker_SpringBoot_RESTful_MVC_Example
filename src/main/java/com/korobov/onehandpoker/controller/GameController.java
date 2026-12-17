@@ -1,6 +1,5 @@
 package com.korobov.onehandpoker.controller;
 
-import org.springframework.core.io.ResourceLoader;
 import org.springframework.http.ResponseEntity;
 
 import com.korobov.onehandpoker.controller.requests.PlayRequest;
@@ -8,7 +7,7 @@ import com.korobov.onehandpoker.handler.IGameHandler;
 
 public class GameController implements IGameController {
 
-    public GameController(IGameHandler gameHandler, ResourceLoader resourceLoader) {
+    public GameController(IGameHandler gameHandler) {
 
     }
 
