@@ -59,7 +59,7 @@ public interface IGameController {
     ResponseEntity<?> getGames();
 
     /**
-     * Retrieves global game statistics.
+     * Retrieves global game statistics from the casino's perspective.
      *
      * @return the statistics or an error response.
      */

@@ -8,17 +8,17 @@ import java.util.Set;
 import com.korobov.onehandpoker.model.IGameStateModel;
 
 /**
- * Represents global game statistics from the players' perspective.
+ * Represents global game statistics from the casino's perspective.
  * Break-even games count as neither wins nor losses.
  *
  * @param gameCount the total number of games.
  * @param playerCount the number of distinct players.
- * @param winCount the number of games with a net gain.
- * @param lossCount the number of games with a net loss.
- * @param breakEvenCount the number of games with zero net gain.
- * @param grossProfit the sum of positive net gains.
- * @param grossLoss the sum of absolute net losses.
- * @param totalProfit the difference between winnings and losses.
+ * @param winCount the number of games the casino won.
+ * @param lossCount the number of games the casino lost.
+ * @param breakEvenCount the number of games with zero net result.
+ * @param grossProfit the sum of the casino's positive net gains.
+ * @param grossLoss the sum of the casino's absolute net losses.
+ * @param totalProfit the casino's profit after wins and losses.
  */
 public record StatsView(
         int gameCount,
@@ -69,17 +69,17 @@ public record StatsView(
             gameCount++;
             playerIds.add(game.getPlayerId());
 
-            BigDecimal netProfit = game.getPlayerNetProfit();
+            BigDecimal casinoNetProfit = game.getPlayerNetProfit().negate();
 
-            if (netProfit.signum() > 0) {
+            if (casinoNetProfit.signum() > 0) {
 
                 winCount++;
-                grossProfit = grossProfit.add(netProfit);
+                grossProfit = grossProfit.add(casinoNetProfit);
             } 
-            else if (netProfit.signum() < 0) {
+            else if (casinoNetProfit.signum() < 0) {
 
                 lossCount++;
-                grossLoss = grossLoss.add(netProfit.abs());
+                grossLoss = grossLoss.add(casinoNetProfit.abs());
             } 
             else {
 
