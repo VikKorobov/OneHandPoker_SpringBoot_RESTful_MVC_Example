@@ -67,11 +67,22 @@ public class GameController implements IGameController {
     @Override
     public ResponseEntity<?> getStats() {
 
-        var result = gameHandler.getGames();
+        var result = gameHandler.getStats();
 
         if (result.isFailure()) return error(result.getFailureData());
+
+        var stats = result.getSuccessData();
         
-        return ResponseEntity.ok(StatsView.of(result.getSuccessData()));
+        return ResponseEntity.ok(StatsView.of(
+            stats.gameCount(),
+            stats.playerCount(),
+            stats.winCount(),
+            stats.lossCount(),
+            stats.breakEvenCount(),
+            stats.grossProfit(),
+            stats.grossLoss(),
+            stats.totalProfit()
+        ));
     }
 
     @Override

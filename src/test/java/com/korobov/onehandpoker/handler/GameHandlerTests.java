@@ -13,6 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.korobov.onehandpoker.engine.IGameEngine;
 import com.korobov.onehandpoker.model.IGameStateModel;
+import com.korobov.onehandpoker.repository.CasinoStats;
 import com.korobov.onehandpoker.repository.ERepositoryError;
 import com.korobov.onehandpoker.repository.IGameStateRepository;
 import com.korobov.onehandpoker.service.EServiceError;
@@ -194,6 +195,43 @@ class GameHandlerTests {
         assertEquals(ERepositoryError.RETRIEVAL_FAILED, result.getFailureData());
         assertEquals(ERepositoryError.RETRIEVAL_FAILED.getMessage(), result.getFailureData().getMessage());
         verify(gameStateRepository, times(1)).findAll();
+        verifyNoMoreInteractions(userService, gameEngine, gameStateRepository);
+    }
+
+    @Test
+    void getStats_whenGamesExist_thenReturnsSuccessResultWithCasinoStats() {
+
+        var stats = new CasinoStats(
+            1,
+            1,
+            1,
+            0,
+            0,
+            PLAYER_BET,
+            BigDecimal.ZERO,
+            PLAYER_BET
+        );
+        when(gameStateRepository.summarize()).thenReturn(Result.success(stats));
+
+        var result = gameHandler.getStats();
+
+        assertTrue(result.isSuccess());
+        assertEquals(stats, result.getSuccessData());
+        verify(gameStateRepository, times(1)).summarize();
+        verifyNoMoreInteractions(userService, gameEngine, gameStateRepository);
+    }
+
+    @Test
+    void getStats_whenRetrievalFails_thenReturnsThatFailure() {
+
+        when(gameStateRepository.summarize())
+            .thenReturn(Result.failure(ERepositoryError.RETRIEVAL_FAILED));
+
+        var result = gameHandler.getStats();
+
+        assertTrue(result.isFailure());
+        assertEquals(ERepositoryError.RETRIEVAL_FAILED, result.getFailureData());
+        verify(gameStateRepository, times(1)).summarize();
         verifyNoMoreInteractions(userService, gameEngine, gameStateRepository);
     }
 

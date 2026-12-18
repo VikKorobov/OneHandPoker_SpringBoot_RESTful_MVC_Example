@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import com.korobov.onehandpoker.engine.IGameEngine;
 import com.korobov.onehandpoker.model.IGameStateModel;
+import com.korobov.onehandpoker.repository.CasinoStats;
 import com.korobov.onehandpoker.repository.IGameStateRepository;
 import com.korobov.onehandpoker.service.IUserService;
 import com.korobov.onehandpoker.utilities.ErrorResult;
@@ -57,6 +58,12 @@ public class GameHandler implements IGameHandler {
     public Result<Iterable<IGameStateModel>, IError> getGames() {
 
         return gameStateRepository.findAll();
+    }
+
+    @Override
+    public Result<CasinoStats, IError> getStats() {
+
+        return gameStateRepository.summarize();
     }
 
     @Override

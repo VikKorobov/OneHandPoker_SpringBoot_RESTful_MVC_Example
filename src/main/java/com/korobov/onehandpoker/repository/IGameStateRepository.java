@@ -44,6 +44,13 @@ public interface IGameStateRepository {
      * @return the game models, an empty collection or an error.
      */
     Result<Iterable<IGameStateModel>, IError> findAll();
+
+    /**
+     * Aggregates casino statistics for every stored game.
+     *
+     * @return the casino statistics or an error.
+     */
+    Result<CasinoStats, IError> summarize();
     
     /**
      * Retrieves games filtered by player ID.

@@ -3,6 +3,7 @@ package com.korobov.onehandpoker.handler;
 import java.math.BigDecimal;
 
 import com.korobov.onehandpoker.model.IGameStateModel;
+import com.korobov.onehandpoker.repository.CasinoStats;
 import com.korobov.onehandpoker.utilities.IError;
 import com.korobov.onehandpoker.utilities.Result;
 
@@ -46,6 +47,13 @@ public interface IGameHandler {
      * @return the game models, an empty collection or an error.
      */
     Result<Iterable<IGameStateModel>, IError> getGames();
+
+    /**
+     * Retrieves aggregated casino statistics.
+     *
+     * @return the casino statistics or an error.
+     */
+    Result<CasinoStats, IError> getStats();
 
     /**
      * Verifies the existence of the specified player and retrieves

@@ -24,6 +24,7 @@ import com.korobov.onehandpoker.controller.views.QuickGameView;
 import com.korobov.onehandpoker.controller.views.StatsView;
 import com.korobov.onehandpoker.handler.IGameHandler;
 import com.korobov.onehandpoker.model.IGameStateModel;
+import com.korobov.onehandpoker.repository.CasinoStats;
 import com.korobov.onehandpoker.model.components.CardRecord;
 import com.korobov.onehandpoker.model.components.ECardRank;
 import com.korobov.onehandpoker.model.components.ECardSuit;
@@ -179,44 +180,65 @@ class GameControllerTests {
     }
 
     @Test
-    void getStats_whenHandlerReturnsGames_thenReturnsOkWithAggregatedStats() {
+    void getStats_whenHandlerReturnsStats_thenReturnsOkWithCasinoStats() {
 
-        when(game.getPlayerId()).thenReturn(PLAYER_ID);
-        when(game.getPlayerNetProfit()).thenReturn(PLAYER_NET_PROFIT);
-        when(gameHandler.getGames()).thenReturn(Result.success(List.of(game)));
+        var stats = new CasinoStats(
+            1,
+            1,
+            0,
+            1,
+            0,
+            BigDecimal.ZERO,
+            PLAYER_NET_PROFIT,
+            PLAYER_NET_PROFIT.negate()
+        );
+        when(gameHandler.getStats()).thenReturn(Result.success(stats));
 
         var result = gameController.getStats();
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
-        assertEquals(StatsView.of(List.of(game)), result.getBody());
-        verify(gameHandler, times(1)).getGames();
+        assertEquals(
+            StatsView.of(1, 1, 0, 1, 0, BigDecimal.ZERO, PLAYER_NET_PROFIT, PLAYER_NET_PROFIT.negate()),
+            result.getBody()
+        );
+        verify(gameHandler, times(1)).getStats();
         verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @Test
     void getStats_whenHandlerReturnsNoGames_thenReturnsOkWithZeroStats() {
 
-        when(gameHandler.getGames()).thenReturn(Result.success(List.of()));
+        var stats = new CasinoStats(
+            0,
+            0,
+            0,
+            0,
+            0,
+            BigDecimal.ZERO,
+            BigDecimal.ZERO,
+            BigDecimal.ZERO
+        );
+        when(gameHandler.getStats()).thenReturn(Result.success(stats));
 
         var result = gameController.getStats();
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(StatsView.of(List.of()), result.getBody());
-        verify(gameHandler, times(1)).getGames();
+        verify(gameHandler, times(1)).getStats();
         verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 
     @Test
     void getStats_whenRetrievalFails_thenReturnsThatError() {
 
-        when(gameHandler.getGames()).thenReturn(Result.failure(ERepositoryError.RETRIEVAL_FAILED));
+        when(gameHandler.getStats()).thenReturn(Result.failure(ERepositoryError.RETRIEVAL_FAILED));
 
         var result = gameController.getStats();
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
         assertEquals(ERepositoryError.RETRIEVAL_FAILED, result.getBody());
         assertEquals(ERepositoryError.RETRIEVAL_FAILED.getMessage(), ((IError) result.getBody()).getMessage());
-        verify(gameHandler, times(1)).getGames();
+        verify(gameHandler, times(1)).getStats();
         verifyNoMoreInteractions(gameHandler, resourceLoader);
     }
 

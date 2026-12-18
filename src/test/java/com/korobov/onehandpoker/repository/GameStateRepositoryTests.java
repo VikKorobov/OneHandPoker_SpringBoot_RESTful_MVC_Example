@@ -1,5 +1,6 @@
 package com.korobov.onehandpoker.repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,6 +36,7 @@ class GameStateRepositoryTests {
     @Mock private IGameStateJPARepository jpaRepository;
     @Mock private GameStateModel gameState;
     @Mock private GameStateModel otherPlayersGame;
+    @Mock private CasinoStatsProjection casinoStatsProjection;
 
     @InjectMocks
     private GameStateRepository gameStateRepository;
@@ -156,6 +158,46 @@ class GameStateRepositoryTests {
         assertEquals(expectedError, result.getFailureData());
         assertEquals(expectedError.getMessage(), result.getFailureData().getMessage());
         verify(jpaRepository, times(1)).findAll();
+        verifyNoMoreInteractions(jpaRepository);
+    }
+
+    @Test
+    void summarize_whenJpaSummarySucceeds_thenReturnsSuccessResultWithCasinoStats() {
+
+        when(casinoStatsProjection.getGameCount()).thenReturn(2L);
+        when(casinoStatsProjection.getPlayerCount()).thenReturn(1L);
+        when(casinoStatsProjection.getWinCount()).thenReturn(1L);
+        when(casinoStatsProjection.getLossCount()).thenReturn(1L);
+        when(casinoStatsProjection.getBreakEvenCount()).thenReturn(0L);
+        when(casinoStatsProjection.getGrossProfit()).thenReturn(new BigDecimal("10.00"));
+        when(casinoStatsProjection.getGrossLoss()).thenReturn(new BigDecimal("4.00"));
+        when(jpaRepository.summarize()).thenReturn(casinoStatsProjection);
+
+        var result = gameStateRepository.summarize();
+
+        assertTrue(result.isSuccess());
+        assertEquals(
+            new CasinoStats(2, 1, 1, 1, 0, new BigDecimal("10.00"), new BigDecimal("4.00"), new BigDecimal("6.00")),
+            result.getSuccessData()
+        );
+        verify(jpaRepository, times(1)).summarize();
+        verifyNoMoreInteractions(jpaRepository);
+    }
+
+    @ParameterizedTest
+    @MethodSource(CASES + "retrievalFailures")
+    void summarize_whenJpaRetrievalFails_thenReturnsFailureResultWithExpectedError(
+        RuntimeException jpaFailure,
+        IError expectedError
+    ) {
+
+        when(jpaRepository.summarize()).thenThrow(jpaFailure);
+
+        var result = gameStateRepository.summarize();
+
+        assertTrue(result.isFailure());
+        assertEquals(expectedError, result.getFailureData());
+        verify(jpaRepository, times(1)).summarize();
         verifyNoMoreInteractions(jpaRepository);
     }
 

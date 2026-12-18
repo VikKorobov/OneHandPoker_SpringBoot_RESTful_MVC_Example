@@ -98,4 +98,39 @@ public record StatsView(
                 grossProfit.subtract(grossLoss)
         );
     }
+
+    /**
+     * Creates a statistics view from already aggregated casino values.
+     *
+     * @param gameCount the total number of games.
+     * @param playerCount the number of distinct players.
+     * @param winCount the number of games the casino won.
+     * @param lossCount the number of games the casino lost.
+     * @param breakEvenCount the number of games with zero net result.
+     * @param grossProfit the sum of the casino's positive net gains.
+     * @param grossLoss the sum of the casino's absolute net losses.
+     * @param totalProfit the casino's profit after wins and losses.
+     * @return the global statistics.
+     */
+    public static StatsView of(
+            int gameCount,
+            int playerCount,
+            int winCount,
+            int lossCount,
+            int breakEvenCount,
+            BigDecimal grossProfit,
+            BigDecimal grossLoss,
+            BigDecimal totalProfit) {
+
+        return new StatsView(
+                gameCount,
+                playerCount,
+                winCount,
+                lossCount,
+                breakEvenCount,
+                grossProfit,
+                grossLoss,
+                totalProfit
+        );
+    }
 }

@@ -1,5 +1,6 @@
 package com.korobov.onehandpoker.repository;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,6 +54,32 @@ public class GameStateRepository implements IGameStateRepository {
         try {
 
             return Result.success(List.copyOf(jpaRepository.findAll()));
+        }
+        catch (DataAccessException exception) {
+
+            return Result.failure(ERepositoryError.RETRIEVAL_FAILED);
+        }
+    }
+
+    @Override
+    public Result<CasinoStats, IError> summarize() {
+
+        try {
+
+            var projection = jpaRepository.summarize();
+            var grossProfit = projection.getGrossProfit() == null ? BigDecimal.ZERO : projection.getGrossProfit();
+            var grossLoss = projection.getGrossLoss() == null ? BigDecimal.ZERO : projection.getGrossLoss();
+
+            return Result.success(new CasinoStats(
+                Math.toIntExact(projection.getGameCount()),
+                Math.toIntExact(projection.getPlayerCount()),
+                Math.toIntExact(projection.getWinCount()),
+                Math.toIntExact(projection.getLossCount()),
+                Math.toIntExact(projection.getBreakEvenCount()),
+                grossProfit,
+                grossLoss,
+                grossProfit.subtract(grossLoss)
+            ));
         }
         catch (DataAccessException exception) {
 
