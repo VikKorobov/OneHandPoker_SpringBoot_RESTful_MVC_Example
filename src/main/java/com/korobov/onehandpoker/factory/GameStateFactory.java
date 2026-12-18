@@ -2,6 +2,7 @@ package com.korobov.onehandpoker.factory;
 
 import java.math.BigDecimal;
 
+import com.korobov.onehandpoker.model.GameStateModel;
 import com.korobov.onehandpoker.model.IGameStateModel;
 import com.korobov.onehandpoker.model.components.CardRecord;
 import com.korobov.onehandpoker.utilities.IError;
@@ -17,6 +18,11 @@ public class GameStateFactory implements IGameStateFactory {
         BigDecimal payoutMultiplier
     ) {
 
-        throw new UnsupportedOperationException("Unimplemented method 'create'");
+        return GameStateModel.create(
+            playerId,
+            playerCards,
+            playerBet,
+            payoutMultiplier
+        );
     }
 }
