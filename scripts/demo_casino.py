@@ -13,6 +13,7 @@ import http.client
 import json
 import os
 import random
+import re
 import sys
 import threading
 import time
@@ -25,8 +26,15 @@ from urllib.parse import urlparse
 API_PREFIX = "/casino/onehandpoker/api"
 BETS = [25, 50, 75, 100, 150, 200, 500, 1000]
 BET_WEIGHTS = [8, 7, 6, 5, 4, 3, 2, 1]
-NOTABLE_RANKS = {"ROYAL_FLUSH", "STRAIGHT_FLUSH", "FOUR_OF_A_KIND", "FULL_HOUSE"}
 DEFAULT_HOUSE_GAIN = Decimal("1000000")
+NOTABLE_WIN = Decimal("10000")
+PLAYER_RANGE_WIDTH = 1000
+PLAYER_RANGE_SHIFT_EVERY = 10000
+PLAYER_RANGE_SHIFT_MIN = 100
+PLAYER_RANGE_SHIFT_MAX = 301
+LIVE_RANKING_SIZE = 10
+ANSI_PATTERN = re.compile(r"\033\[[0-9;]*m")
+RANKING_COLUMN_WIDTH = 36
 
 _thread_state = threading.local()
 
@@ -54,6 +62,16 @@ def color(text: str, code: str) -> str:
         return text
 
     return f"\033[{code}m{text}\033[0m"
+
+
+def visible_length(text: str) -> int:
+
+    return len(ANSI_PATTERN.sub("", text))
+
+
+def pad_visible(text: str, width: int) -> str:
+
+    return text + " " * max(0, width - visible_length(text))
 
 
 def connection_for(base_url: str) -> http.client.HTTPConnection:
@@ -116,9 +134,47 @@ def request_json(method: str, url: str, payload: dict | None = None) -> tuple[in
     return status, parsed_body
 
 
-def demo_players(player_count: int) -> list[int]:
+class PlayerRange:
 
-    return [2 * index for index in range(1, player_count + 1)]
+    def __init__(self, rng: random.Random) -> None:
+
+        self.rng = rng
+        self.start = rng.randint(1, 1_000_000)
+        self.end = self.start + PLAYER_RANGE_WIDTH
+        self.next_shift_at = PLAYER_RANGE_SHIFT_EVERY
+        self.lock = threading.Lock()
+
+    def player_id(self, rng: random.Random) -> int:
+
+        with self.lock:
+            return 2 * rng.randint(self.start, self.end)
+
+    def bounds(self) -> tuple[int, int]:
+
+        with self.lock:
+            return 2 * self.start, 2 * self.end
+
+    def after_game(self, played: int) -> None:
+
+        with self.lock:
+            while played >= self.next_shift_at:
+                self.shift()
+                self.next_shift_at += PLAYER_RANGE_SHIFT_EVERY
+
+    def shift(self) -> None:
+
+        step = self.rng.randint(PLAYER_RANGE_SHIFT_MIN, PLAYER_RANGE_SHIFT_MAX)
+
+        if self.rng.random() < 0.5:
+            step = -step
+
+        new_start = self.start + step
+
+        if new_start < 1:
+            new_start = self.start + abs(step)
+
+        self.start = new_start
+        self.end = self.start + PLAYER_RANGE_WIDTH
 
 
 def play_game(base_url: str, player_id: int, player_bet: int) -> dict:
@@ -166,6 +222,35 @@ def house_profit(stats: dict) -> Decimal:
     return money(stats.get("totalProfit", 0))
 
 
+def format_player_row(player_id: int, game_count: int, profit: Decimal) -> str:
+
+    profit_text = format_money(profit)
+    return (
+        f"  player {player_id:<7}  "
+        f"{game_count:>4} games  "
+        f"net {color(profit_text, '32' if profit >= 0 else '31')}"
+    )
+
+
+def format_ranking_cell(row: tuple[int, int, Decimal] | None) -> str:
+
+    if row is None:
+        return ""
+
+    player_id, game_count, profit = row
+    profit_text = format_money(profit)
+    return (
+        f"player {player_id:<7} {game_count:>3}g  "
+        f"{color(f'{profit_text:>11}', '32' if profit >= 0 else '31')}"
+    )
+
+
+def print_player_rows(rows: list[tuple[int, int, Decimal]]) -> None:
+
+    for player_id, game_count, profit in rows:
+        print(format_player_row(player_id, game_count, profit))
+
+
 def print_stats(title: str, stats: dict) -> None:
 
     house = house_profit(stats)
@@ -190,7 +275,7 @@ class DemoBoard:
         base_url: str,
         starting_profit: Decimal,
         house_gain: Decimal,
-        player_count: int,
+        player_range: PlayerRange,
         workers: int,
     ) -> None:
 
@@ -198,7 +283,7 @@ class DemoBoard:
         self.starting_profit = starting_profit
         self.house_gain = house_gain
         self.house_target = starting_profit + house_gain
-        self.player_count = player_count
+        self.player_range = player_range
         self.workers = workers
         self.started_at = time.perf_counter()
         self.played = 0
@@ -212,6 +297,7 @@ class DemoBoard:
         self.player_profit: dict[int, Decimal] = {}
         self.lock = threading.Lock()
         self.drawn_lines = 0
+        self.live_screen = False
         self.stop_display = threading.Event()
         self.display_thread = threading.Thread(target=self.refresh, daemon=True)
 
@@ -241,7 +327,7 @@ class DemoBoard:
             self.ranks[rank] += 1
             self.recent.append(line)
 
-            if rank in NOTABLE_RANKS or net >= 1000:
+            if net > NOTABLE_WIN:
                 self.notable.append(color("★ " + line.strip(), "1;33"))
 
             if net > self.best_win:
@@ -276,12 +362,25 @@ class DemoBoard:
 
     def start(self) -> None:
 
+        if sys.stdout.isatty():
+            sys.stdout.write("\033[?1049h\033[?25l\033[H")
+            sys.stdout.flush()
+            self.live_screen = True
+
         self.display_thread.start()
 
     def finish(self) -> None:
 
         self.stop_display.set()
         self.display_thread.join()
+
+        if self.live_screen:
+            sys.stdout.write("\033[?25h\033[?1049l")
+            sys.stdout.flush()
+            self.live_screen = False
+            self.drawn_lines = 0
+            return
+
         self.draw()
 
     def refresh(self) -> None:
@@ -314,14 +413,22 @@ class DemoBoard:
     def snapshot(self) -> dict:
 
         with self.lock:
-            return {
+            standings = [
+                (player_id, self.player_games[player_id], self.player_profit[player_id])
+                for player_id in self.player_games
+            ]
+            state = {
                 "played": self.played,
                 "stats": dict(self.stats),
                 "best_line": self.best_line,
                 "notable": list(self.notable),
                 "recent": list(self.recent),
                 "ranks": self.ranks.most_common(4),
+                "standings": standings,
             }
+
+        state["standings"].sort(key=lambda item: item[2], reverse=True)
+        return state
 
     def draw(self) -> None:
 
@@ -341,9 +448,11 @@ class DemoBoard:
         gain_text = format_money(gain)
         gain_colored = color(gain_text, "32" if gain >= 0 else "31")
         casino_games = stats.get("gameCount", 0)
+        player_low, player_high = self.player_range.bounds()
 
         lines = [
-            color("ONE-HAND POKER", "1;36") + f"   {self.player_count} players   {self.workers} workers",
+            color("ONE-HAND POKER", "1;36")
+            + f"   players {player_low}..{player_high}   {self.workers} workers",
             (
                 f"[{bar}]  gain {gain_colored} / {format_money(self.house_gain)}   "
                 f"{ratio * 100:5.1f}%   house {house_colored}   "
@@ -376,11 +485,32 @@ class DemoBoard:
         ) or "none yet"
         lines.append(f"seen most: {common}")
 
-        if sys.stdout.isatty() and self.drawn_lines:
+        standings = state["standings"]
+        top_rows = standings[:LIVE_RANKING_SIZE]
+        worst_rows = list(reversed(standings))[:LIVE_RANKING_SIZE]
+        column_width = max(RANKING_COLUMN_WIDTH, visible_length("top players") + 2)
+        lines.append(pad_visible("top players", column_width) + "worst players")
+
+        for index in range(LIVE_RANKING_SIZE):
+            left = format_ranking_cell(top_rows[index] if index < len(top_rows) else None)
+            right = format_ranking_cell(worst_rows[index] if index < len(worst_rows) else None)
+
+            if not standings and index == 0:
+                left = "none yet"
+                right = "none yet"
+
+            lines.append(pad_visible(left, column_width) + right)
+
+        if self.live_screen:
+            sys.stdout.write("\033[H")
+        elif sys.stdout.isatty() and self.drawn_lines:
             sys.stdout.write(f"\033[{self.drawn_lines}A")
 
         for line in lines:
             sys.stdout.write("\033[2K" + line + "\n")
+
+        if self.live_screen:
+            sys.stdout.write("\033[J")
 
         sys.stdout.flush()
         self.drawn_lines = len(lines)
@@ -392,7 +522,7 @@ def parse_args() -> argparse.Namespace:
         description="Play One-Hand Poker until the house gains another profit target from the current casino state."
     )
     parser.add_argument("--base-url", default="http://localhost:8080")
-    parser.add_argument("--players", type=int, default=100, help="Number of even player IDs.")
+    parser.add_argument("--players", type=int, default=100, help="Unused. Player IDs come from a sliding even-ID range.")
     parser.add_argument(
         "--house-target",
         type=Decimal,
@@ -410,9 +540,6 @@ def main() -> None:
     enable_console_color()
     args = parse_args()
 
-    if args.players < 1:
-        raise SystemExit("--players must be at least 1.")
-
     if args.house_target <= 0:
         raise SystemExit("--house-target must be greater than 0.")
 
@@ -423,7 +550,9 @@ def main() -> None:
         random.seed(args.seed)
 
     base_url = args.base_url.rstrip("/")
-    players = demo_players(args.players)
+    range_rng = random.Random(None if args.seed is None else args.seed + 10_000)
+    player_range = PlayerRange(range_rng)
+    player_low, player_high = player_range.bounds()
 
     try:
         stats = fetch_stats(base_url)
@@ -431,14 +560,14 @@ def main() -> None:
         raise SystemExit(str(error)) from error
 
     starting_profit = house_profit(stats)
-    board = DemoBoard(base_url, starting_profit, args.house_target, args.players, args.workers)
+    board = DemoBoard(base_url, starting_profit, args.house_target, player_range, args.workers)
     board.stats = stats
     stop_playing = threading.Event()
 
     print(
         f"Starting from house profit {format_money(starting_profit)} "
         f"and playing until the house gains another {format_money(args.house_target)} "
-        f"with {args.players} players ({players[0]}..{players[-1]}) "
+        f"with player IDs {player_low}..{player_high} "
         f"and {args.workers} workers"
     )
     print(f"Target house profit from /games/stats: {format_money(board.house_target)}")
@@ -449,7 +578,7 @@ def main() -> None:
 
         try:
             while not stop_playing.is_set():
-                player_id = rng.choice(players)
+                player_id = player_range.player_id(rng)
                 bet = rng.choices(BETS, weights=BET_WEIGHTS, k=1)[0]
                 game = play_game(base_url, player_id, bet)
 
@@ -457,6 +586,7 @@ def main() -> None:
                     time.sleep(args.delay)
 
                 board.record(game)
+                player_range.after_game(board.played)
 
                 if board.reached_target():
                     stop_playing.set()
@@ -498,16 +628,13 @@ def main() -> None:
     standings = board.standings()
 
     print(f"\n{color('Player standings for this run', '1;36')}")
-    for player_id, game_count, profit in standings[:10]:
-        profit_text = format_money(profit)
-        print(
-            f"  player {player_id:<3}  "
-            f"{game_count:>4} games  "
-            f"net {color(profit_text, '32' if profit >= 0 else '31')}"
-        )
+    print_player_rows(standings[:10])
 
     if len(standings) > 10:
         print(f"  ... {len(standings) - 10} more players")
+
+    print(f"\n{color('Worst players for this run', '1;36')}")
+    print_player_rows(list(reversed(standings))[:10])
 
     print("\nOpen the live statistics at:")
     print(f"  {base_url}{API_PREFIX}/games/stats")
